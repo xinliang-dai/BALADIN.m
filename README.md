@@ -19,9 +19,6 @@ Xinliang Dai, Yuning Jiang, Yi Guo, Colin N. Jones, Moritz Diehl, and Veit Hagen
   author        = {Dai, Xinliang and Jiang, Yuning and Guo, Yi and Jones, Colin N. and Diehl, Moritz and Hagenmeyer, Veit},
   title         = {Distributed {AC} Optimal Power Flow: A Scalable Solution for Large-Scale Problems},
   year          = {2025},
-  eprint        = {2503.24086},
-  archivePrefix = {arXiv},
-  primaryClass  = {math.OC},
   doi           = {10.48550/arXiv.2503.24086},
   url           = {https://arxiv.org/abs/2503.24086}
 }
