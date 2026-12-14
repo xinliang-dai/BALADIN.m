@@ -12,8 +12,7 @@ If you use BALADIN.m in your research, please cite our paper.
 
 Xinliang Dai, Yuning Jiang, Yi Guo, Colin N. Jones, Moritz Diehl, and Veit Hagenmeyer. “[Distributed AC Optimal Power Flow: A Scalable Solution for Large-Scale Problems](https://arxiv.org/abs/2503.24086).” *arXiv:2503.24086*, 2025. [doi:10.48550/arXiv.2503.24086](https://doi.org/10.48550/arXiv.2503.24086).
 
-<details>
-<summary>BibTeX</summary>
+
 
 ```bibtex
 @misc{dai2025distributedacopf,
@@ -27,5 +26,3 @@ Xinliang Dai, Yuning Jiang, Yi Guo, Colin N. Jones, Moritz Diehl, and Veit Hagen
   url           = {https://arxiv.org/abs/2503.24086}
 }
 ```
-
-</details>
