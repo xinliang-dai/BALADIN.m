@@ -1,6 +1,6 @@
 # BALADIN.m
 
-**We are preparing BALADIN.m for its first public release.** The MATLAB source code, documentation, and numerical examples will be available here.
+**We are preparing BALADIN.m for its first public release.** The MATLAB source code, documentation, and numerical examples will be available within one week.
 
 BALADIN.m is a [MATPOWER](https://matpower.org/) extension for solving distributed AC optimal power flow (AC OPF) problems with the Barrier ALADIN algorithm. It divides a power network into regions and coordinates their solutions so that neighboring regions agree on the voltages at shared buses.
 
