@@ -1,0 +1,182 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>run_distopf &mdash; BALADIN.m</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+
+  
+    <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/run_distopf.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=7f41d439"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="baladin_options" href="baladin_options.html" />
+    <link rel="prev" title="Citation and licenses" href="citation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #135958" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BALADIN.m
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #135958" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BALADIN.m</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">run_distopf</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="run-distopf">
+<h1>run_distopf<a class="headerlink" href="#run-distopf" title="Link to this heading"></a></h1>
+<p>See <a class="reference internal" href="partitions.html"><span class="doc">Choose a partition</span></a> for case selection and <a class="reference internal" href="results.html"><span class="doc">Read and check a solution</span></a> for checks
+on the reconstructed network. In MATLAB, enter <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">run_distopf</span></code>.</p>
+<dl class="mat function">
+<dt class="sig sig-object mat" id="baladin.run_distopf">
+<span class="sig-name descname"><span class="pre">run_distopf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">casedata</span></em>, <em class="sig-param"><span class="pre">region</span></em>, <em class="sig-param"><span class="pre">opt</span></em><span class="sig-paren">)</span><a class="headerlink" href="#baladin.run_distopf" title="Link to this definition"></a></dt>
+<dd><p>run_distopf - Solve a multi-region AC optimal power flow with BALADIN.m.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[results, flag] = run_distopf()
+[results, flag] = run_distopf(casedata)
+[results, flag] = run_distopf(casedata, opt)
+[results, flag] = run_distopf(casedata, region)
+[results, flag] = run_distopf(casedata, region, opt)
+
+Use run_distopf for a distributed solve with serial regional updates.
+Use MATPOWER's runopf on the same case for a centralized reference.
+
+Inputs
+  casedata  MATPOWER case name or struct. The default is case9.
+  region    A saved region count for a MATPOWER case name, or one
+            numeric label per input bus row. In-service labels must
+            run from 1 to N with N &gt;= 2. Omission selects the named
+            example if available, otherwise BUS_AREA. An explicit
+            [] always uses BUS_AREA.
+  opt       Optional struct of settings from baladin_options.
+            A count uses the case voltages unless opt.start is
+            supplied. Other calls default to a flat start.
+
+Outputs
+  results   MATPOWER case in external order, with solved bus voltages,
+            generator dispatch, branch flows and total cost f.
+            To print the primal tables without OPF prices, use
+            printpf(rmfield(results,'f')).
+            results.et sums regional and coordinator time in seconds.
+            results.baladin.et includes the underlying measurements,
+            parallel_estimate, iteration loop and full wall times.
+            results.baladin.viol is the largest per-unit violation
+            on the reconstructed network, including voltage consensus.
+            results.baladin.region gives the partition in original bus
+            row order, with zero for buses excluded by MATPOWER.
+  flag      True if the solver converged and the network is feasible.
+            results.success stores the same value for MATPOWER.
+
+Examples
+  [results, flag] = run_distopf('case118', 10);
+
+  areas = [1 2 1 1 1 1 2 2 2]';
+  opt = baladin_options('print_level', 5);
+  [results, flag] = run_distopf('case9', areas, opt);
+</pre></div>
+</div>
+<p>See also setup_baladin, demo_baladin, baladin_options, test_baladin, runopf.</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="citation.html" class="btn btn-neutral float-left" title="Citation and licenses" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="baladin_options.html" class="btn btn-neutral float-right" title="baladin_options" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

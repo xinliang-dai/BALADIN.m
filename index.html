@@ -1,0 +1,231 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distributed AC optimal power flow &mdash; BALADIN.m</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+
+  
+    <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/index.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=7f41d439"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Installation" href="install.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #135958" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            BALADIN.m
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="run_distopf.html">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #135958" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">BALADIN.m</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Distributed AC optimal power flow</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="distributed-ac-optimal-power-flow">
+<h1>Distributed AC optimal power flow<a class="headerlink" href="#distributed-ac-optimal-power-flow" title="Link to this heading"></a></h1>
+<p>BALADIN.m is a MATLAB extension to MATPOWER. We solve the regional AC OPF
+subproblems in sequence and coordinate the boundary voltages using barrier ALADIN.</p>
+<p>This guide describes the first serial release. The MATLAB source and
+partition files are under review. See <a class="reference external" href="https://github.com/xinliang-dai/BALADIN.m">BALADIN.m on GitHub</a>
+for release updates and the <a class="reference external" href="https://doi.org/10.48550/arXiv.2503.24086">paper</a>
+for the method.</p>
+<section id="solve-the-nine-bus-case">
+<h2>Solve the nine-bus case<a class="headerlink" href="#solve-the-nine-bus-case" title="Link to this heading"></a></h2>
+<p>From the project root, with <a class="reference internal" href="install.html"><span class="std std-doc">MATPOWER on the path</span></a>, run</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">setup_baladin</span>
+<span class="s">[results,</span><span class="w"> </span><span class="s">flag]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">run_distopf</span><span class="p">(</span><span class="s">'case9'</span><span class="p">);</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">flag</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">message</span><span class="p">)</span>
+<span class="n">results</span><span class="p">.</span><span class="n">f</span>
+<span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">checks</span>
+</pre></div>
+</div>
+<p>We partition the nine-bus system into two regions. The tie lines connect
+buses 6–7 and 9–4. With a flat start, we obtain the following results.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>MATLAB expression</p></th>
+<th class="head text-right"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Generation cost</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results.f</span></code></p></td>
+<td class="text-right"><p>5296.69</p></td>
+</tr>
+<tr class="row-odd"><td><p>Regions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results.baladin.regions</span></code></p></td>
+<td class="text-right"><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>Tie lines</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results.baladin.tie_lines</span></code></p></td>
+<td class="text-right"><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Outer iterations</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results.baladin.iterations</span></code></p></td>
+<td class="text-right"><p>12</p></td>
+</tr>
+<tr class="row-even"><td><p>Maximum violation (p.u.)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results.baladin.viol</span></code></p></td>
+<td class="text-right"><p>1.07e-7</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="compare-with-matpower">
+<h2>Compare with MATPOWER<a class="headerlink" href="#compare-with-matpower" title="Link to this heading"></a></h2>
+<p>For the centralized AC OPF, we use MIPS.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">mpopt</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">mpoption</span><span class="p">(</span><span class="s">'opf.ac.solver'</span><span class="p">,</span><span class="w"> </span><span class="s">'MIPS'</span><span class="p">,</span><span class="w"> </span><span class="s">'verbose'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">'out.all'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">ref</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">runopf</span><span class="p">(</span><span class="s">'case9'</span><span class="p">,</span><span class="w"> </span><span class="n">mpopt</span><span class="p">);</span>
+<span class="nb">assert</span><span class="p">(</span><span class="n">ref</span><span class="p">.</span><span class="n">success</span><span class="p">)</span>
+<span class="p">[</span><span class="n">results</span><span class="p">.</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">ref</span><span class="p">.</span><span class="n">f</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Both costs agree to two decimal places.</p>
+</section>
+<section id="choose-the-number-of-regions">
+<h2>Choose the number of regions<a class="headerlink" href="#choose-the-number-of-regions" title="Link to this heading"></a></h2>
+<p>For a different decomposition, pass a <a class="reference internal" href="partitions.html#converged-region-counts"><span class="std std-ref">converged region count</span></a>
+or <a class="reference internal" href="partitions.html#supply-a-vector"><span class="std std-ref">one label per bus</span></a>.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">results</span><span class="p">,</span><span class="w"> </span><span class="nb">flag</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">run_distopf</span><span class="p">(</span><span class="s">'case118'</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">flag</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">message</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="formulation.html"><span class="std std-doc">regional formulation</span></a>
+and <a class="reference internal" href="algorithm.html"><span class="std std-doc">B-ALADIN iteration</span></a> illustrate the voltage consensus
+constraints at bus 4. See the <a class="reference internal" href="benchmarks.html"><span class="std std-doc">MATPOWER 8.1 benchmarks</span></a>
+for the comparison on 61 networks.</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="run_distopf.html">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="install.html" class="btn btn-neutral float-right" title="Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

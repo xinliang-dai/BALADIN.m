@@ -1,0 +1,227 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Read and check a solution &mdash; BALADIN.m</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+
+  
+    <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/results.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=7f41d439"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Run the eight examples" href="examples.html" />
+    <link rel="prev" title="Solver settings" href="options.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #135958" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BALADIN.m
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Read and check a solution</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#dispatch-voltages-and-flows">Dispatch, voltages and flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#feasibility">Feasibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#computing-times">Computing times</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="run_distopf.html">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #135958" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BALADIN.m</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Read and check a solution</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="read-and-check-a-solution">
+<h1>Read and check a solution<a class="headerlink" href="#read-and-check-a-solution" title="Link to this heading"></a></h1>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">results</span><span class="p">,</span><span class="w"> </span><span class="nb">flag</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">run_distopf</span><span class="p">(</span><span class="s">'case9'</span><span class="p">);</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">flag</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">message</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">flag</span></code> is true when B-ALADIN converges and the reconstructed network passes
+the feasibility checks. MATPOWER’s <code class="docutils literal notranslate"><span class="pre">results.success</span></code> stores the same value.
+If <code class="docutils literal notranslate"><span class="pre">flag</span></code> is false, inspect the <a class="reference internal" href="troubleshooting.html"><span class="std std-doc">last iterate</span></a>.</p>
+<section id="dispatch-voltages-and-flows">
+<h2>Dispatch, voltages and flows<a class="headerlink" href="#dispatch-voltages-and-flows" title="Link to this heading"></a></h2>
+<p>The solution retains the input bus IDs and row order. <code class="docutils literal notranslate"><span class="pre">results.f</span></code> gives
+the total generation cost, including constant terms.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">define_constants</span><span class="p">;</span>
+<span class="n">results</span><span class="p">.</span><span class="n">bus</span><span class="p">(:,</span><span class="w"> </span><span class="p">[</span><span class="n">BUS_I</span><span class="w"> </span><span class="n">VM</span><span class="w"> </span><span class="n">VA</span><span class="p">])</span><span class="w">                  </span><span class="c">% p.u. and degrees</span>
+<span class="n">results</span><span class="p">.</span><span class="n">gen</span><span class="p">(:,</span><span class="w"> </span><span class="p">[</span><span class="n">GEN_BUS</span><span class="w"> </span><span class="n">PG</span><span class="w"> </span><span class="n">QG</span><span class="w"> </span><span class="n">VG</span><span class="p">])</span><span class="w">             </span><span class="c">% MW, MVAr and p.u.</span>
+<span class="n">results</span><span class="p">.</span><span class="n">branch</span><span class="p">(:,</span><span class="w"> </span><span class="p">[</span><span class="n">F_BUS</span><span class="w"> </span><span class="n">T_BUS</span><span class="w"> </span><span class="n">PF</span><span class="w"> </span><span class="n">QF</span><span class="w"> </span><span class="n">PT</span><span class="w"> </span><span class="n">QT</span><span class="p">])</span><span class="w">   </span><span class="c">% MW and MVAr</span>
+<span class="n">loss_MW</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">sum</span><span class="p">(</span><span class="n">results</span><span class="p">.</span><span class="n">branch</span><span class="p">(:,</span><span class="w"> </span><span class="n">PF</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">branch</span><span class="p">(:,</span><span class="w"> </span><span class="n">PT</span><span class="p">))</span>
+<span class="n">printpf</span><span class="p">(</span><span class="nb">rmfield</span><span class="p">(</span><span class="n">results</span><span class="p">,</span><span class="w"> </span><span class="s">'f'</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Both branch flows are positive into the line. Their active components
+sum to the loss. Removing <code class="docutils literal notranslate"><span class="pre">f</span></code> in the call to <code class="docutils literal notranslate"><span class="pre">printpf</span></code> prints only the
+physical tables. BALADIN.m clears previous OPF multipliers and prices
+when reusing a solved case. Zero price columns are placeholders.</p>
+</section>
+<section id="feasibility">
+<h2>Feasibility<a class="headerlink" href="#feasibility" title="Link to this heading"></a></h2>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">d</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">;</span>
+<span class="p">[</span><span class="n">d</span><span class="p">.</span><span class="n">converged</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">iterations</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">viol</span><span class="p">]</span>
+<span class="n">d</span><span class="p">.</span><span class="n">checks</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">d.converged</span></code> records the scaled stopping test. We then evaluate the AC
+equations and limits on the original network.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field under <code class="docutils literal notranslate"><span class="pre">results.baladin.checks</span></code></p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Unit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">balance_pu</span></code></p></td>
+<td><p>Largest complex bus injection mismatch</p></td>
+<td><p>p.u.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">consensus_pu</span></code></p></td>
+<td><p>Largest voltage difference between a copy and its owner</p></td>
+<td><p>p.u.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">voltage_pu</span></code></p></td>
+<td><p>Largest voltage magnitude limit violation</p></td>
+<td><p>p.u.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generation_mva</span></code></p></td>
+<td><p>Larger of the individual active and reactive limit violations</p></td>
+<td><p>MW or MVAr</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flow_mva</span></code></p></td>
+<td><p>Largest apparent power excess at either branch end</p></td>
+<td><p>MVA</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">angle_deg</span></code></p></td>
+<td><p>Largest branch angle limit violation</p></td>
+<td><p>degrees</p></td>
+</tr>
+</tbody>
+</table>
+<p>We divide the generator and branch violations by <code class="docutils literal notranslate"><span class="pre">baseMVA</span></code>. The maximum
+of the first five checks gives <code class="docutils literal notranslate"><span class="pre">d.viol</span></code>. It must be at most <code class="docutils literal notranslate"><span class="pre">5e-5</span></code> p.u.
+by default. The angle tolerance is <code class="docutils literal notranslate"><span class="pre">5e-5</span></code> degrees. The cost and all checks
+must be finite.</p>
+<p>The <a class="reference internal" href="options.html"><span class="std std-doc">iteration log</span></a> reports the largest real or imaginary
+consensus residual. <code class="docutils literal notranslate"><span class="pre">consensus_pu</span></code> measures the complex voltage difference
+in magnitude.</p>
+</section>
+<section id="computing-times">
+<h2>Computing times<a class="headerlink" href="#computing-times" title="Link to this heading"></a></h2>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">t</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">et</span><span class="p">;</span>
+<span class="n">serial_s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">local_total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">global_total</span><span class="p">;</span><span class="w">          </span><span class="c">% results.et</span>
+<span class="n">parallel_est_s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">sum</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">local</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">global</span><span class="p">);</span>
+<span class="n">wall_s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">wall</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>Each column of <code class="docutils literal notranslate"><span class="pre">t.local</span></code> contains the regional times for one iteration,
+including condensing and step recovery. <code class="docutils literal notranslate"><span class="pre">t.global</span></code> records the coordination
+time, which is zero at the final evaluation.</p>
+<p><code class="docutils literal notranslate"><span class="pre">t.parallel_estimate</span></code> sums the slowest regional time and the coordination
+time at each iteration. It assumes one worker per region and excludes
+communication, synchronization and startup. All solves run in serial.</p>
+<p><code class="docutils literal notranslate"><span class="pre">t.loop</span></code> measures the iteration loop including logging. <code class="docutils literal notranslate"><span class="pre">t.wall</span></code> measures
+the full solve from case loading through reconstruction and feasibility checks.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="options.html" class="btn btn-neutral float-left" title="Solver settings" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="examples.html" class="btn btn-neutral float-right" title="Run the eight examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

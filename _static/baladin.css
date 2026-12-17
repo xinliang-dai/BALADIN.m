@@ -1,0 +1,53 @@
+/* Keep the MATLAB reference and the case tables readable on a narrow screen. */
+.wy-nav-content {
+    max-width: 66rem;
+}
+.wy-menu-vertical p.caption,
+.wy-menu-vertical p.caption > span {
+    color: #83d8cd;
+}
+.rst-content a.reference {
+    color: #10665f;
+}
+.rst-content a.reference:hover {
+    text-decoration: underline;
+}
+.rst-content .wy-table-responsive table td,
+.rst-content .wy-table-responsive table th {
+    white-space: normal;
+    vertical-align: top;
+    line-height: 1.5;
+}
+.rst-content .wy-table-responsive table th {
+    background: #e8f4f1;
+}
+.rst-content .wy-table-responsive td:nth-child(2):last-child {
+    min-width: 15em;
+}
+.rst-content .wy-table-responsive td .pre,
+.rst-content #reference-results .wy-table-responsive td {
+    white-space: nowrap;
+}
+.rst-content code.literal {
+    color: #165861;
+}
+.rst-content div[class^="highlight"] pre {
+    font-size: .875rem;
+    line-height: 1.55;
+}
+.rst-content .toctree-wrapper li {
+    margin-bottom: .25rem;
+}
+/* Let a long equation scroll independently of the surrounding text. */
+.rst-content div.math {
+    margin: 0 0 1.5rem;
+    padding: .8rem 1rem;
+    overflow-x: auto;
+    background: #f3f8f8;
+    border-left: 3px solid #29736c;
+}
+.rst-content div.math math {
+    min-width: max-content;
+    margin: 0;
+    font-size: 1.12rem;
+}

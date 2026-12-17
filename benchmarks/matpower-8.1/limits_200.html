@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BALADIN.m | 200-iteration results</title>
+<style>
+:root{--ink:#19374b;--muted:#4f6573;--teal:#026e62;--line:#d9e3e7;--bg:#f0f5f6;--soft:#e0f4eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1410px;margin:auto;padding:34px 4vw 58px}header,.top,.controls,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{font-size:14px}nav a,a{color:var(--teal);font-weight:600;text-underline-offset:3px}header strong{color:var(--teal);font-size:12px;letter-spacing:.15em}
+h1{font-size:clamp(27px,3.7vw,39px);line-height:1.1;letter-spacing:-.03em;margin:19px 0 12px}p,h2,h3{margin:0}p,small{color:var(--muted)}h2{font-size:19px}h3{font-size:14px;margin-bottom:6px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}.card,section{background:#fff;border:1px solid var(--line);border-radius:12px}
+.card{padding:14px 20px;display:flex;align-items:center;gap:15px}.card b{font-size:31px;line-height:1.2}.card strong{display:block;font-size:15px}.card small{display:block;font-size:13px}
+.green{color:#066c57}.gold{color:#8f5c05}.rust{color:#a14128}.rowhead{padding:16px 19px 14px}.rowhead p{margin-top:9px;font-size:13px}
+select,button{font:inherit;color:inherit;cursor:pointer}select{font-size:14px;background:white;padding:8px 14px;border:1px solid #b5c7d0;border-radius:7px}button{background:none;border:none;padding:0;font-weight:640;color:#0b556e}
+.notes{font-size:14px;margin-top:17px;padding:17px 20px}.notes p{margin:6px 0;max-width:110ch}.notes strong{color:var(--ink)}
+.wrap{max-height:76vh;overflow:auto;border-radius:0 0 12px 12px}table{white-space:nowrap;width:100%;border-spacing:0;text-align:right;font-size:13px}th,td{padding:10px 11px;border-bottom:1px solid #e3eaf0}
+th{font-size:12px;background:#e8f0f3;position:sticky;top:0;z-index:3}th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+td:first-child,th:first-child{padding-left:18px;position:sticky;left:0}td:first-child{background:white;z-index:1}th:first-child{z-index:4}td:last-child,th:last-child{padding-right:18px}
+tr.entry{cursor:pointer}tr.entry:hover td,tr.chosen td{background:#f1f8fa}td.baseline{color:var(--muted)}td.final{font-weight:600}
+span.status{padding:4px 9px;border-radius:5px;display:inline-block;font-size:12px;font-weight:620}.status.green{background:#dff4eb}.status.gold{background:#fff2d9}.status.rust{background:#fbe8e1}
+tr.detail td{position:static;background:#f5f9fa;white-space:normal;padding:16px 19px}.breakdown{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:32px}dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:0;color:var(--muted)}dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}.breakdown p{margin-top:8px;overflow-wrap:anywhere}.strong{font-weight:650;color:var(--ink)}.num{letter-spacing:.01em}small{font-size:13px}footer{margin-top:17px}
+@media(max-width:980px){main{padding:20px 12px}.counts{gap:9px}.card{padding:13px;display:block}.card b{font-size:26px}.card strong{font-size:13px}.card small{display:none}.breakdown{max-width:80vw;grid-template-columns:1fr;gap:12px}.rowhead{padding:14px}}@media(max-width:480px){.counts{gap:5px}.card{padding:8px}.card strong{font-size:11px}}
+@media print{main{padding:0}.wrap{max-height:none;overflow:visible}nav,.controls{display:none}th,td,td:first-child,th:first-child,td:last-child,th:last-child,span.status{position:static;font-size:8pt;padding:4px}body{background:#fff}tr{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><strong>BALADIN.m &nbsp; / &nbsp; AC OPTIMAL POWER FLOW</strong><nav><a href="report.html">Original 78 cases</a><a href="limits_200.csv" download>CSV results</a></nav></header>
+<h1>Cost and feasibility with a 200-iteration limit</h1>
+<p>18 runs on 16 networks reached the original 60-iteration limit. Each rerun used the same starting voltages, bus partition and stopping tolerance of 1E−06.</p>
+<div class="counts">
+<div class="card"><b class="green">7</b><div><strong>Converged</strong><small>Passed the physical checks</small></div></div>
+<div class="card"><b class="gold">5</b><div><strong>Iteration limit</strong><small>Stopped at iteration 200</small></div></div>
+<div class="card"><b class="rust">6</b><div><strong>Numerical failure</strong><small>Last completed point shown</small></div></div>
+</div>
+<section><div class="rowhead">
+<div class="top"><h2>Iteration 60 and final recorded values</h2><div class="controls"><small id="shown" aria-live="polite"></small><select id="filter" aria-label="Select outcome"><option value="">All outcomes</option><option>Converged</option><option>Iteration limit</option><option>Numerical failure</option></select>
+<select id="start" aria-label="Select initial voltage"><option value="">Both starts</option><option value="flat">Flat start</option><option value="case">Case voltages</option></select></div></div>
+<p>Choose a row to inspect the five constraint violations. The feasibility limit is <span class="strong">5.00E−06 p.u.</span> Costs from unsuccessful runs are diagnostic values.</p></div>
+<div class="wrap"><table aria-label="Recorded cost and maximum physical constraint violation">
+<thead><tr><th>Case</th><th>Start</th><th>Outcome</th><th>Iter.</th><th>Cost at 60</th><th>Final cost</th><th>viol at 60</th><th>Final viol</th><th>Wall (s)</th></tr></thead>
+<tbody id="runs"><tr class="entry" data-status="Numerical failure" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case10ba</button></td>
+<td>Flat</td><td><span class="status rust">Numerical failure</span></td><td>66</td>
+<td class="baseline">1.19899E+02</td><td class="final">3.39758E-01</td>
+<td class="baseline">1.63E+00</td><td class="final rust">1.78E+00</td>
+<td>5.12E-01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>1.78067E+00</dd><dt>Voltage consensus</dt><dd>2.22677E-02</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>10</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>1.7667E+289</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>3.397581427E-01</dd></dl><p>Last complete point before a numerical error. Degenerate Newton system. Check the case and partition.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>4.341E-01</dd><dt>200-limit call</dt><dd>5.119E-01</dd><dt>Logged solver time</dt><dd>—</dd><dt>Estimated parallel</dt><dd>—</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Numerical failure" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case16am</button></td>
+<td>Flat</td><td><span class="status rust">Numerical failure</span></td><td>134</td>
+<td class="baseline">2.00000E+02</td><td class="final">1.05696E+02</td>
+<td class="baseline">1.95E+00</td><td class="final rust">2.78E+00</td>
+<td>4.85E-01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>2.77614E+00</dd><dt>Voltage consensus</dt><dd>6.66266E-01</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>15</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>2.6819E+129</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.056961308E+02</dd></dl><p>Last complete point before a numerical error. Invalid step in region 2 at iteration 135.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>3.960E-01</dd><dt>200-limit call</dt><dd>4.847E-01</dd><dt>Logged solver time</dt><dd>—</dd><dt>Estimated parallel</dt><dd>—</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Numerical failure" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case17me</button></td>
+<td>Flat</td><td><span class="status rust">Numerical failure</span></td><td>174</td>
+<td class="baseline">2.00000E+02</td><td class="final">1.24563E+02</td>
+<td class="baseline">6.46E-02</td><td class="final rust">1.14E-01</td>
+<td>6.26E-01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>1.14178E-01</dd><dt>Voltage consensus</dt><dd>3.53860E-02</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>17</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>2.9222E+99</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.245634937E+02</dd></dl><p>Last complete point before a numerical error. Newton solve failed. Check the case and partition.</p><p>MATLAB warning ID <code>MATLAB:singularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>4.761E-01</dd><dt>200-limit call</dt><dd>6.263E-01</dd><dt>Logged solver time</dt><dd>—</dd><dt>Estimated parallel</dt><dd>—</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Iteration limit" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case85</button></td>
+<td>Flat</td><td><span class="status gold">Iteration limit</span></td><td>200</td>
+<td class="baseline">1.99941E+02</td><td class="final">1.99545E+02</td>
+<td class="baseline">1.33E+01</td><td class="final rust">2.19E+01</td>
+<td>6.96E-01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>2.18718E+01</dd><dt>Voltage consensus</dt><dd>4.61268E-01</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>85</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>2.7069E+46</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.995447570E+02</dd></dl><p>Stopped at the cap without convergence.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>4.857E-01</dd><dt>200-limit call</dt><dd>6.965E-01</dd><dt>Logged solver time</dt><dd>5.402E-01</dd><dt>Estimated parallel</dt><dd>3.149E-01</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Numerical failure" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case94pi</button></td>
+<td>Flat</td><td><span class="status rust">Numerical failure</span></td><td>91</td>
+<td class="baseline">1.99584E+02</td><td class="final">1.93885E+02</td>
+<td class="baseline">1.23E+01</td><td class="final rust">8.36E+00</td>
+<td>5.65E-01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>8.35804E+00</dd><dt>Voltage consensus</dt><dd>2.35117E-02</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>94</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>9.9300E+297</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.938845122E+02</dd></dl><p>Last complete point before a numerical error. Degenerate Newton system. Check the case and partition.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>4.660E-01</dd><dt>200-limit call</dt><dd>5.653E-01</dd><dt>Logged solver time</dt><dd>—</dd><dt>Estimated parallel</dt><dd>—</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Numerical failure" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case118zh</button></td>
+<td>Flat</td><td><span class="status rust">Numerical failure</span></td><td>91</td>
+<td class="baseline">1.92814E+02</td><td class="final">1.99489E+02</td>
+<td class="baseline">8.22E+00</td><td class="final rust">7.83E+00</td>
+<td>5.39E-01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>7.83495E+00</dd><dt>Voltage consensus</dt><dd>8.59251E-02</dd><dt>Voltage limits</dt><dd>1.55021E-03</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>118</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>1.6224E+298</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.994887584E+02</dd></dl><p>Last complete point before a numerical error. Degenerate Newton system. Check the case and partition.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>4.458E-01</dd><dt>200-limit call</dt><dd>5.391E-01</dd><dt>Logged solver time</dt><dd>—</dd><dt>Estimated parallel</dt><dd>—</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Iteration limit" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case136ma</button></td>
+<td>Flat</td><td><span class="status gold">Iteration limit</span></td><td>200</td>
+<td class="baseline">1.55006E+02</td><td class="final">2.00000E+02</td>
+<td class="baseline">1.25E+00</td><td class="final rust">1.15E+00</td>
+<td>1.18E+00</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>1.14948E+00</dd><dt>Voltage consensus</dt><dd>8.02791E-02</dd><dt>Voltage limits</dt><dd>5.41640E-06</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>136</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>5.9143E+06</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.999999998E+02</dd></dl><p>Stopped at the cap without convergence.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>6.202E-01</dd><dt>200-limit call</dt><dd>1.177E+00</dd><dt>Logged solver time</dt><dd>9.987E-01</dd><dt>Estimated parallel</dt><dd>5.803E-01</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Numerical failure" data-start="case">
+<td><button aria-expanded="false"><span>▸</span> case145</button></td>
+<td>Case voltages</td><td><span class="status rust">Numerical failure</span></td><td>125</td>
+<td class="baseline">9.70206E+06</td><td class="final">9.33438E+06</td>
+<td class="baseline">2.31E+02</td><td class="final rust">1.66E+02</td>
+<td>2.66E+01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>1.65680E+02</dd><dt>Voltage consensus</dt><dd>1.56806E+01</dd><dt>Voltage limits</dt><dd>6.64417E-01</dd><dt>Generator limits</dt><dd>2.49157E-02</dd><dt>Branch flow limits</dt><dd>8.70536E-01</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>145</dd><dt>Regions</dt><dd>2</dd><dt>KKT residual</dt><dd>9.3401E+134</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>9.334379580E+06</dd></dl><p>Last complete point before a numerical error. Invalid local step. Check the starting point and partition.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>1.310E+01</dd><dt>200-limit call</dt><dd>2.660E+01</dd><dt>Logged solver time</dt><dd>—</dd><dt>Estimated parallel</dt><dd>—</dd></dl></div></div></td></tr>
+<tr class="entry" data-status="Iteration limit" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case1197</button></td>
+<td>Flat</td><td><span class="status gold">Iteration limit</span></td><td>200</td>
+<td class="baseline">2.00000E+02</td><td class="final">2.00000E+02</td>
+<td class="baseline">9.69E-02</td><td class="final rust">6.56E-01</td>
+<td>7.30E+00</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>1.57684E-01</dd><dt>Voltage consensus</dt><dd>6.56159E-01</dd><dt>Voltage limits</dt><dd>5.39098E-03</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>1,197</dd><dt>Regions</dt><dd>6</dd><dt>KKT residual</dt><dd>1.6795E+23</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>2.000000000E+02</dd></dl><p>Stopped at the cap without convergence.</p><p>MATLAB warning ID <code>MATLAB:nearlySingularMatrix</code></p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>2.238E+00</dd><dt>200-limit call</dt><dd>7.296E+00</dd><dt>Logged solver time</dt><dd>6.936E+00</dd><dt>Estimated parallel</dt><dd>2.820E+00</dd></dl><p>The supplied voltage profile is equivalent to a flat start.</p></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="case">
+<td><button aria-expanded="false"><span>▸</span> case1888rte</button></td>
+<td>Case voltages</td><td><span class="status green">Converged</span></td><td>121</td>
+<td class="baseline">5.98308E+04</td><td class="final">5.98052E+04</td>
+<td class="baseline">1.02E+00</td><td class="final green">4.68E-07</td>
+<td>7.24E+00</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>4.67607E-07</dd><dt>Voltage consensus</dt><dd>1.91169E-13</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>1,888</dd><dt>Regions</dt><dd>15</dd><dt>KKT residual</dt><dd>6.9685E-07</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>5.980517089E+04</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>3.657E+00</dd><dt>200-limit call</dt><dd>7.245E+00</dd><dt>Logged solver time</dt><dd>6.796E+00</dd><dt>Estimated parallel</dt><dd>9.875E-01</dd></dl></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case_ACTIVSg2000</button></td>
+<td>Flat</td><td><span class="status green">Converged</span></td><td>85</td>
+<td class="baseline">1.24248E+06</td><td class="final">1.22889E+06</td>
+<td class="baseline">9.33E-03</td><td class="final green">1.56E-09</td>
+<td>1.09E+01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>1.55740E-09</dd><dt>Voltage consensus</dt><dd>5.97873E-16</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>2.84217E-16</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>2,000</dd><dt>Regions</dt><dd>8</dd><dt>KKT residual</dt><dd>7.9347E-08</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.228892176E+06</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>9.452E+00</dd><dt>200-limit call</dt><dd>1.092E+01</dd><dt>Logged solver time</dt><dd>1.058E+01</dd><dt>Estimated parallel</dt><dd>4.539E+00</dd></dl><p>The original case-voltage start converged in 31 iterations, with cost 1.22889E+06 and violation 1.56E-09 p.u.</p></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case2383wp</button></td>
+<td>Flat</td><td><span class="status green">Converged</span></td><td>73</td>
+<td class="baseline">1.86844E+06</td><td class="final">1.86817E+06</td>
+<td class="baseline">1.38E-03</td><td class="final green">5.62E-10</td>
+<td>7.04E+00</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>5.61855E-10</dd><dt>Voltage consensus</dt><dd>1.88711E-14</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>1.77636E-17</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>2,383</dd><dt>Regions</dt><dd>20</dd><dt>KKT residual</dt><dd>3.8652E-07</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.868170543E+06</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>6.580E+00</dd><dt>200-limit call</dt><dd>7.045E+00</dd><dt>Logged solver time</dt><dd>6.679E+00</dd><dt>Estimated parallel</dt><dd>8.730E-01</dd></dl><p>The original case-voltage start converged in 50 iterations, with cost 1.86817E+06 and violation 5.63E-10 p.u.</p></div></div></td></tr>
+<tr class="entry" data-status="Iteration limit" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case6495rte</button></td>
+<td>Flat</td><td><span class="status gold">Iteration limit</span></td><td>200</td>
+<td class="baseline">4.26091E+04</td><td class="final">6.15060E+04</td>
+<td class="baseline">4.88E+02</td><td class="final rust">3.65E+03</td>
+<td>9.47E+01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>3.65033E+03</dd><dt>Voltage consensus</dt><dd>2.17588E+00</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>8.78466E+02</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>6,495</dd><dt>Regions</dt><dd>40</dd><dt>KKT residual</dt><dd>2.6616E+01</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>6.150604524E+04</dd></dl><p>Stopped at the cap without convergence.</p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>2.695E+01</dd><dt>200-limit call</dt><dd>9.466E+01</dd><dt>Logged solver time</dt><dd>9.351E+01</dd><dt>Estimated parallel</dt><dd>2.629E+01</dd></dl><p>The original case-voltage start converged in 47 iterations, with cost 1.06283E+05 and violation 3.25E-08 p.u.</p></div></div></td></tr>
+<tr class="entry" data-status="Iteration limit" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case13659pegase</button></td>
+<td>Flat</td><td><span class="status gold">Iteration limit</span></td><td>200</td>
+<td class="baseline">3.86120E+05</td><td class="final">3.86120E+05</td>
+<td class="baseline">1.83E-02</td><td class="final rust">5.55E-03</td>
+<td>6.00E+01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>5.55477E-03</dd><dt>Voltage consensus</dt><dd>4.82474E-14</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>13,659</dd><dt>Regions</dt><dd>80</dd><dt>KKT residual</dt><dd>5.5548E-03</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>3.861203983E+05</dd></dl><p>Stopped at the cap without convergence.</p></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>2.007E+01</dd><dt>200-limit call</dt><dd>5.998E+01</dd><dt>Logged solver time</dt><dd>5.828E+01</dd><dt>Estimated parallel</dt><dd>8.570E+00</dd></dl><p>The other voltage start also reached 60. Its rerun has a separate row.</p></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="case">
+<td><button aria-expanded="false"><span>▸</span> case13659pegase</button></td>
+<td>Case voltages</td><td><span class="status green">Converged</span></td><td>157</td>
+<td class="baseline">3.86121E+05</td><td class="final">3.86114E+05</td>
+<td class="baseline">2.25E-03</td><td class="final green">9.62E-07</td>
+<td>4.95E+01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>9.61595E-07</dd><dt>Voltage consensus</dt><dd>2.37144E-16</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>13,659</dd><dt>Regions</dt><dd>80</dd><dt>KKT residual</dt><dd>9.6159E-07</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>3.861140498E+05</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>1.988E+01</dd><dt>200-limit call</dt><dd>4.952E+01</dd><dt>Logged solver time</dt><dd>4.814E+01</dd><dt>Estimated parallel</dt><dd>7.771E+00</dd></dl><p>The other voltage start also reached 60. Its rerun has a separate row.</p></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case_ACTIVSg25k</button></td>
+<td>Flat</td><td><span class="status green">Converged</span></td><td>64</td>
+<td class="baseline">6.01785E+06</td><td class="final">6.01783E+06</td>
+<td class="baseline">1.55E-04</td><td class="final green">2.59E-10</td>
+<td>8.44E+01</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>2.59430E-10</dd><dt>Voltage consensus</dt><dd>1.06426E-15</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>25,000</dd><dt>Regions</dt><dd>31</dd><dt>KKT residual</dt><dd>1.2432E-08</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>6.017833386E+06</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>7.692E+01</dd><dt>200-limit call</dt><dd>8.439E+01</dd><dt>Logged solver time</dt><dd>8.300E+01</dd><dt>Estimated parallel</dt><dd>1.761E+01</dd></dl><p>The original case-voltage start converged in 55 iterations, with cost 6.01783E+06 and violation 1.18E-07 p.u.</p></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="flat">
+<td><button aria-expanded="false"><span>▸</span> case_ACTIVSg70k</button></td>
+<td>Flat</td><td><span class="status green">Converged</span></td><td>92</td>
+<td class="baseline">1.64471E+07</td><td class="final">1.64395E+07</td>
+<td class="baseline">1.04E-02</td><td class="final green">6.30E-09</td>
+<td>4.26E+02</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>6.29897E-09</dd><dt>Voltage consensus</dt><dd>2.83940E-14</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>70,000</dd><dt>Regions</dt><dd>52</dd><dt>KKT residual</dt><dd>1.6536E-07</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.643950728E+07</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>2.757E+02</dd><dt>200-limit call</dt><dd>4.264E+02</dd><dt>Logged solver time</dt><dd>4.197E+02</dd><dt>Estimated parallel</dt><dd>8.170E+01</dd></dl><p>The other voltage start also reached 60. Its rerun has a separate row.</p></div></div></td></tr>
+<tr class="entry" data-status="Converged" data-start="case">
+<td><button aria-expanded="false"><span>▸</span> case_ACTIVSg70k</button></td>
+<td>Case voltages</td><td><span class="status green">Converged</span></td><td>73</td>
+<td class="baseline">1.64400E+07</td><td class="final">1.64395E+07</td>
+<td class="baseline">3.02E-04</td><td class="final green">6.30E-09</td>
+<td>3.32E+02</td></tr><tr hidden class="detail"><td colspan="9"><div class="breakdown"><div><h3>Final violation by component (p.u.)</h3><dl><dt>Power balance</dt><dd>6.29900E-09</dd><dt>Voltage consensus</dt><dd>2.72150E-14</dd><dt>Voltage limits</dt><dd>0.00000E+00</dd><dt>Generator limits</dt><dd>0.00000E+00</dd><dt>Branch flow limits</dt><dd>0.00000E+00</dd></dl></div><div><h3>Recorded point</h3><dl><dt>Bus count</dt><dd>70,000</dd><dt>Regions</dt><dd>52</dd><dt>KKT residual</dt><dd>1.3874E-07</dd><dt>Angle violation (degrees)</dt><dd>0.00E+00</dd><dt>Generation cost</dt><dd>1.643950728E+07</dd></dl></div><div><h3>Elapsed time (s)</h3><dl><dt>Original 60-limit call</dt><dd>2.724E+02</dd><dt>200-limit call</dt><dd>3.321E+02</dd><dt>Logged solver time</dt><dd>3.263E+02</dd><dt>Estimated parallel</dt><dd>6.532E+01</dd></dl><p>The other voltage start also reached 60. Its rerun has a separate row.</p></div></div></td></tr></tbody>
+</table></div></section>
+<section class="notes"><h2>Reading the measurements</h2>
+<p><strong>Cost.</strong> Each value is the original MATPOWER generation cost at the indicated point. Only a converged, feasible run gives an accepted solution. A lower cost at an infeasible point does not establish an improvement.</p>
+<p><strong>Constraint violation.</strong> The reported value is the maximum of complex power imbalance, voltage disagreement, voltage limit violation, generator limit violation and branch flow violation, all in per unit. Angle limits are checked separately in degrees.</p>
+<p><strong>Numerical failures.</strong> When the solver threw an error, a replay stopped at the last complete iteration to reconstruct cost and physical violations. The iteration column identifies that point. Wall time measures the 200-limit attempt alone and excludes diagnostic replays.</p>
+<p><strong>Starting point.</strong> Flat uses unit voltage and zero angle. Case uses the voltage profile in the file. The original 78-case table includes other starts and MATPOWER results. Only the BALADIN.m runs that reached 60 were repeated here.</p></section>
+<footer><small>MATLAB R2025a &nbsp;·&nbsp; MATPOWER 8.1 &nbsp;·&nbsp; Serial BALADIN.m &nbsp;·&nbsp; 14 December 2026</small></footer>
+</main>
+<script>
+const id=x=>document.getElementById(x), rows=[...document.querySelectorAll('.entry')];
+function show(row,state){
+ row.querySelector('button').setAttribute('aria-expanded',String(state));row.classList.toggle('chosen',state);
+ row.nextElementSibling.hidden=!state;row.querySelector('button span').textContent=state?'▾':'▸';
+}
+rows.forEach(row=>row.addEventListener('click',()=>show(row,row.nextElementSibling.hidden)));
+function filter(){
+ let n=0;
+ rows.forEach(row=>{
+   row.hidden=(id('filter').value!==''&&id('filter').value!==row.dataset.status)||(id('start').value!==''&&id('start').value!==row.dataset.start);
+   if(row.hidden)show(row,false);else n++;
+ });
+ id('shown').textContent=n+' of '+rows.length+' runs';
+}
+id('filter').onchange=filter;id('start').onchange=filter;filter();
+</script></body></html>

@@ -1,0 +1,79 @@
+case_name,buses,regions,partition,tie_lines,scope,reason,distinct_starts
+case4_dist,4,2,Generated RCM,1,No cost data,Missing generator costs.,0
+case4gs,4,2,Generated RCM,2,No cost data,Missing generator costs.,0
+case5,5,2,Generated RCM,2,Common,,1
+case6ww,6,2,Generated RCM,5,Common,,2
+case9,9,2,Built-in,2,Common,,1
+case9Q,9,2,Generated RCM,2,Unsupported,Supply one active-power cost per generator and no reactive-power costs.,0
+case9target,9,2,Generated RCM,2,Common,,1
+case10ba,10,2,Generated RCM,1,Common,,1
+case12da,12,2,Generated RCM,1,Common,,1
+case14,14,2,Built-in,3,Common,,2
+case15da,15,2,Generated RCM,3,Common,,1
+case15nbr,15,2,Generated RCM,3,Common,,1
+case16am,15,2,Generated RCM,2,Common,,1
+case16ci,16,2,Generated RCM,1,Unsupported,The network requires an online generator and exactly one reference bus.,0
+case17me,17,2,Generated RCM,2,Common,,1
+case18,18,2,Generated RCM,2,Common,,1
+case18nbr,18,2,Generated RCM,2,Common,,1
+case22,22,2,Generated RCM,2,Common,,1
+case24_ieee_rts,24,4,BUS_AREA,10,Common,,1
+case28da,28,2,Generated RCM,3,Common,,1
+case30,30,3,BUS_AREA,7,Common,,1
+case30Q,30,3,BUS_AREA,7,Unsupported,Supply one active-power cost per generator and no reactive-power costs.,0
+case30pwl,30,3,BUS_AREA,7,Unsupported,Use finite polynomial active-power costs of degree at most two.,0
+case_ieee30,30,2,Generated RCM,10,Common,,2
+case33bw,33,2,Generated RCM,2,Common,,1
+case33mg,33,2,Generated RCM,2,Common,,1
+case34sa,34,2,Generated RCM,2,Common,,1
+case38si,38,2,Generated RCM,2,Common,,1
+case39,39,3,BUS_AREA,6,Common,,2
+case51ga,51,2,Generated RCM,6,Common,,1
+case51he,51,2,Generated RCM,5,Common,,1
+case57,57,3,case57_3.csv,10,Common,,2
+case59,59,2,Generated RCM,11,No cost data,Missing generator costs.,0
+case60nordic,60,2,Generated RCM,6,Common,,2
+case69,69,2,Generated RCM,3,Common,,1
+case70da,70,2,Generated RCM,2,Unsupported,The network requires an online generator and exactly one reference bus.,0
+case_RTS_GMLC,73,3,BUS_AREA,5,Unsupported,The serial solver does not support mpc.dcline.,0
+case74ds,74,2,Generated RCM,1,Common,,1
+case85,85,2,Generated RCM,6,Common,,1
+case89pegase,89,2,Generated RCM,34,Common,,2
+case94pi,94,2,Generated RCM,5,Common,,1
+case118,118,5,case118_5.csv,21,Common,,2
+case118zh,118,2,Generated RCM,9,Common,,1
+case136ma,136,2,Generated RCM,11,Common,,1
+case141,141,2,Generated RCM,4,Common,,1
+case145,145,2,BUS_AREA,51,Common,,2
+case_ACTIVSg200,200,2,Generated RCM,15,Common,,2
+case300,300,5,case300_5.csv,19,Common,,2
+case_ACTIVSg500,500,5,case_ACTIVSg500_5.csv,22,Common,,2
+case533mt_hi,533,3,Generated RCM,67,Unsupported,Supply one active-power cost per generator and no reactive-power costs.,0
+case533mt_lo,533,3,Generated RCM,67,No cost data,Missing generator costs.,0
+case1197,1197,6,Generated RCM,381,Common,,1
+case1354pegase,1354,10,case1354pegase_10.csv,97,Common,,2
+case1888rte,1888,15,pglib_opf_case1888_rte.part15.json,132,Common,,2
+case1951rte,1951,15,pglib_opf_case1951_rte.part15.json,122,Unsupported,Dispatchable loads and generator P-Q capability curves are unsupported.,0
+case_ACTIVSg2000,2000,8,BUS_AREA,131,Common,,2
+case2383wp,2383,20,case2383wp_20.csv,159,Common,,2
+case2736sp,2736,20,pglib_opf_case2736sp_k.part20.json,167,Common,,2
+case2737sop,2737,20,pglib_opf_case2737sop_k.part20.json,164,Common,,2
+case2746wop,2746,20,pglib_opf_case2746wop_k.part20.json,163,Common,,2
+case2746wp,2746,20,pglib_opf_case2746wp_k.part20.json,165,Common,,2
+case2848rte,2848,20,pglib_opf_case2848_rte.part20.json,190,Unsupported,Dispatchable loads and generator P-Q capability curves are unsupported.,0
+case2868rte,2868,20,pglib_opf_case2868_rte.part20.json,212,Unsupported,Dispatchable loads and generator P-Q capability curves are unsupported.,0
+case2869pegase,2869,20,pglib_opf_case2869_pegase.part20.json,197,Common,,2
+case3012wp,3012,20,case3012wp_20.csv,189,Common,,2
+case3120sp,3120,20,case3120sp_20.csv,193,Common,,1
+case3375wp,3374,20,case3375wp_20.csv,195,Common,,2
+case6468rte,6468,40,case6468rte_40.csv,472,Common,,2
+case6470rte,6470,40,case6470rte_40.csv,501,Common,,2
+case6495rte,6495,40,case6495rte_40.csv,488,Common,,2
+case6515rte,6515,40,case6515rte_40.csv,458,Common,,2
+case8387pegase,8387,50,pglib_opf_case8387_pegase.part50.json,531,Unsupported,Only reactive generation limits may be infinite. Use real data without NaNs.,0
+case9241pegase,9241,50,case9241pegase_50.csv,688,Common,,2
+case_ACTIVSg10k,10000,16,BUS_AREA,521,Unsupported,Branch angle difference limits are unsupported by the serial solver.,0
+case13659pegase,13659,80,case13659pegase_80.csv,981,Common,,2
+case_ACTIVSg25k,25000,31,BUS_AREA,1398,Common,,2
+case_ACTIVSg70k,70000,52,BUS_AREA,3351,Common,,2
+case_SyntheticUSA,82000,76,BUS_AREA,4005,Unsupported,The serial solver does not support mpc.dcline.,0

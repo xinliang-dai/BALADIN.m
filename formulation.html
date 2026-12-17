@@ -1,0 +1,643 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regional AC optimal power flow &mdash; BALADIN.m</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+
+  
+    <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/formulation.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=7f41d439"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="One B-ALADIN iteration" href="algorithm.html" />
+    <link rel="prev" title="Troubleshooting" href="troubleshooting.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #135958" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BALADIN.m
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Regional AC optimal power flow</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#follow-bus-4-across-branch-9">Follow bus 4 across branch 9</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#state-and-objective">State and objective</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#local-physics">Local physics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#equal-copies-can-still-violate-power-balance">Equal copies can still violate power balance</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#where-the-eight-consensus-rows-come-from">Where the eight consensus rows come from</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#return-one-physical-solution">Return one physical solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#connection-to-the-paper">Connection to the paper</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="run_distopf.html">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #135958" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BALADIN.m</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Regional AC optimal power flow</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="regional-ac-optimal-power-flow">
+<h1>Regional AC optimal power flow<a class="headerlink" href="#regional-ac-optimal-power-flow" title="Link to this heading"></a></h1>
+<p>The default <code class="docutils literal notranslate"><span class="pre">case9</span></code> partition has two regions and two tie lines with four
+distinct terminal buses. Each region represents all four terminal voltages.
+Equating their real and imaginary components gives eight scalar consensus
+equations.</p>
+<p><img alt="Case9 with branches 6 to 7 and 9 to 4 crossing the two regions. Region 1 owns bus 4 and region 2 copies its voltage." src="_images/case9-partition.svg" /></p>
+<p><em>The numbered circles are physical buses. Dashed arrows follow MATPOWER’s
+branch ordering. Actual power can flow in either direction.</em></p>
+<section id="follow-bus-4-across-branch-9">
+<h2>Follow bus 4 across branch 9<a class="headerlink" href="#follow-bus-4-across-branch-9" title="Link to this heading"></a></h2>
+<p>Region 1 owns bus 4 and region 2 owns bus 9. Each region enforces power
+balance at its terminal and copies the opposite terminal voltage to
+compute the current on branch 9.</p>
+<p>Run the example from the project root. The remaining examples use the
+regional models, matrices and iteration log from this MATLAB workspace.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">run</span><span class="p">(</span><span class="s">'src/example/rectangular/test_9_rec.m'</span><span class="p">)</span>
+<span class="p">[</span><span class="n">mpcs</span><span class="p">.</span><span class="n">global_info</span><span class="p">.</span><span class="n">id_conn</span><span class="p">,</span><span class="w"> </span><span class="n">mpcs</span><span class="p">.</span><span class="n">conn_info</span><span class="p">]</span>
+<span class="n">mpcs</span><span class="p">.</span><span class="n">mpc_local</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">i2e</span><span class="o">'</span>
+<span class="n">mpcs</span><span class="p">.</span><span class="n">mpc_local</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">i2e</span><span class="o">'</span>
+</pre></div>
+</div>
+<p>Each row of the first matrix identifies a parent branch, its two regions
+and its terminal buses. The <code class="docutils literal notranslate"><span class="pre">i2e</span></code> vectors map local bus rows to parent
+rows, which coincide with the original bus IDs in <code class="docutils literal notranslate"><span class="pre">case9</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MatPowerCasefile</span></code> loads the internal case. The vector supplied to
+<code class="docutils literal notranslate"><span class="pre">assign_bus_area</span></code> specifies the owner of each bus. <code class="docutils literal notranslate"><span class="pre">splitMPC.split_mpc</span></code>
+orders the owned buses first, followed by the copies.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Region</p></th>
+<th class="head"><p>Owned buses in local order</p></th>
+<th class="head"><p>Copies in local order</p></th>
+<th class="head"><p>Generator buses</p></th>
+<th class="head text-right"><p>State length</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1, 3, <strong>4</strong>, 5, 6</p></td>
+<td><p>7, 9</p></td>
+<td><p>1, 3</p></td>
+<td class="text-right"><p>18</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>2, 7, 8, 9</p></td>
+<td><p><strong>4</strong>, 6</p></td>
+<td><p>2</p></td>
+<td class="text-right"><p>14</p></td>
+</tr>
+</tbody>
+</table>
+<p>Branch 9 connects bus 9 to bus 4. It appears as local branch 6 in
+region 1 (row 7 to row 3) and local branch 5 in region 2 (row 4 to row 5).</p>
+</section>
+<section id="state-and-objective">
+<h2>State and objective<a class="headerlink" href="#state-and-objective" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">parseDistProblem.create_distributed_opf('rectangular')</span></code> constructs the
+regional costs, constraints, derivatives and consensus matrices. The
+<a class="reference internal" href="walkthrough.html"><span class="std std-doc">class walkthrough</span></a> gives the full MATLAB call.</p>
+<p>For region <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ℓ</mi>
+</math></span>, <code class="docutils literal notranslate"><span class="pre">create_local_opf_rec</span></code> stacks the voltage components
+at all local buses and the active and reactive outputs of owned generators.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>V</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <msub>
+    <mi>U</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>+</mo>
+  <mi mathvariant="normal">j</mi>
+  <msub>
+    <mi>W</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>U</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <msub>
+    <mi>W</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <msub>
+    <mi>P</mi>
+    <mrow>
+      <mi>g</mi>
+      <mo>,</mo>
+      <mi>ℓ</mi>
+    </mrow>
+  </msub>
+  <mo>,</mo>
+  <msub>
+    <mi>Q</mi>
+    <mrow>
+      <mi>g</mi>
+      <mo>,</mo>
+      <mi>ℓ</mi>
+    </mrow>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>.</mo>
+</math></div><p>The four vectors in <code class="docutils literal notranslate"><span class="pre">entries{ell}</span></code> index the state blocks. In region 1,
+seven complex voltages and two pairs of generator outputs give
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mn>2</mn>
+  <mo stretchy="false">(</mo>
+  <mn>7</mn>
+  <mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <mn>2</mn>
+  <mo stretchy="false">(</mo>
+  <mn>2</mn>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mn>18</mn>
+</math></span> real variables.</p>
+<p>The regional cost <code class="docutils literal notranslate"><span class="pre">fi{ell}</span></code> converts per-unit active power to MW using
+the system base <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>M</mi>
+</math></span> (<code class="docutils literal notranslate"><span class="pre">mpc.baseMVA</span></code>). For generator set <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>𝒢</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>
+and coefficients from <code class="docutils literal notranslate"><span class="pre">gencost</span></code>, the objective is</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <munder>
+    <mo movablelimits="true">min</mo>
+    <mi>x</mi>
+  </munder>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <msub>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msub>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mrow>
+      <mi>g</mi>
+      <mo>∈</mo>
+      <msub>
+        <mi>𝒢</mi>
+        <mi>ℓ</mi>
+      </msub>
+    </mrow>
+  </munder>
+  <mrow>
+    <mo>[</mo>
+    <msub>
+      <mi>a</mi>
+      <mrow>
+        <mi>g</mi>
+        <mo>,</mo>
+        <mn>2</mn>
+      </mrow>
+    </msub>
+    <mo stretchy="false">(</mo>
+    <mi>M</mi>
+    <msub>
+      <mi>P</mi>
+      <mi>g</mi>
+    </msub>
+    <msup>
+      <mo stretchy="false">)</mo>
+      <mn>2</mn>
+    </msup>
+    <mo>+</mo>
+    <msub>
+      <mi>a</mi>
+      <mrow>
+        <mi>g</mi>
+        <mo>,</mo>
+        <mn>1</mn>
+      </mrow>
+    </msub>
+    <mi>M</mi>
+    <msub>
+      <mi>P</mi>
+      <mi>g</mi>
+    </msub>
+    <mo>+</mo>
+    <msub>
+      <mi>a</mi>
+      <mrow>
+        <mi>g</mi>
+        <mo>,</mo>
+        <mn>0</mn>
+      </mrow>
+    </msub>
+    <mo>]</mo>
+  </mrow>
+  <mo>.</mo>
+</math></div><p>Generators at the same bus retain separate costs. Missing coefficients
+in linear and constant costs are zero. Reported costs include all
+constant terms.</p>
+</section>
+<section id="local-physics">
+<h2>Local physics<a class="headerlink" href="#local-physics" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>Y</mi>
+</math></span> denote the regional bus admittance matrix, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mi>d</mi>
+  </msub>
+</math></span> the complex
+demand in per unit, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>C</mi>
+    <mi>g</mi>
+  </msub>
+</math></span> the generator-to-bus map and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>⊙</mo>
+</math></span> elementwise
+multiplication. The complex power mismatch is</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mi>V</mi>
+  <mo>⊙</mo>
+  <mover accent="false">
+    <mrow>
+      <mi>Y</mi>
+      <mi>V</mi>
+    </mrow>
+    <mo accent="true">_</mo>
+  </mover>
+  <mo>+</mo>
+  <msub>
+    <mi>S</mi>
+    <mi>d</mi>
+  </msub>
+  <mo>−</mo>
+  <msub>
+    <mi>C</mi>
+    <mi>g</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>P</mi>
+    <mi>g</mi>
+  </msub>
+  <mo>+</mo>
+  <mi mathvariant="normal">j</mi>
+  <msub>
+    <mi>Q</mi>
+    <mi>g</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>.</mo>
+</math></div><p>Each region enforces zero mismatch at its owned buses. <code class="docutils literal notranslate"><span class="pre">con{ell}</span></code> lists
+the real parts of these rows of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+</math></span> followed by the imaginary parts.
+Copies enter the current calculation without additional balance equations.
+The reference bus satisfies <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>W</mi>
+    <mi>ref</mi>
+  </msub>
+  <mo>=</mo>
+  <mn>0</mn>
+</math></span> in the rotated voltage frame.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Constraints in rectangular coordinates</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Voltage magnitude</p></td>
+<td><p>Lower and upper limits on <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>U</mi>
+    <mi>i</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <msubsup>
+    <mi>W</mi>
+    <mi>i</mi>
+    <mn>2</mn>
+  </msubsup>
+</math></span>. The owner alone enforces a fixed magnitude.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Active and reactive generation</p></td>
+<td><p>Per-unit bounds on each generator’s <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mi>g</mi>
+  </msub>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>Q</mi>
+    <mi>g</mi>
+  </msub>
+</math></span>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Rated branch</p></td>
+<td><p>Squared apparent power at each end cannot exceed the squared per-unit rating.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Branch phase difference</p></td>
+<td><p>The serial driver rejects active angle limits before constructing the model.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For branch 9, <code class="docutils literal notranslate"><span class="pre">RATE_A</span></code> is 250 MVA on a 100 MVA base. Each region evaluates
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <msub>
+    <mi>S</mi>
+    <mi>f</mi>
+  </msub>
+  <msup>
+    <mo stretchy="false">|</mo>
+    <mn>2</mn>
+  </msup>
+  <mo>−</mo>
+  <mn>6.25</mn>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <msub>
+    <mi>S</mi>
+    <mi>t</mi>
+  </msub>
+  <msup>
+    <mo stretchy="false">|</mo>
+    <mn>2</mn>
+  </msup>
+  <mo>−</mo>
+  <mn>6.25</mn>
+</math></span> with local voltages and an upper bound
+of zero. These constraints occupy rows 13 and 19 in <code class="docutils literal notranslate"><span class="pre">con{1}</span></code> and 11 and
+16 in <code class="docutils literal notranslate"><span class="pre">con{2}</span></code>.</p>
+<section id="equal-copies-can-still-violate-power-balance">
+<h3>Equal copies can still violate power balance<a class="headerlink" href="#equal-copies-can-still-violate-power-balance" title="Link to this heading"></a></h3>
+<p>Before scaling and adding slacks, rows 3, 22 and 27 in region 1 give the
+squared voltage magnitude and the active and reactive power mismatches
+at bus 4. The following code evaluates these rows at the flat start.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">c1</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">con</span><span class="p">{</span><span class="mi">1</span><span class="p">}(</span><span class="n">x0</span><span class="p">{</span><span class="mi">1</span><span class="p">});</span>
+<span class="nb">full</span><span class="p">(</span><span class="n">c1</span><span class="p">([</span><span class="mi">3</span><span class="w"> </span><span class="mi">22</span><span class="w"> </span><span class="mi">27</span><span class="p">]))</span>
+<span class="n">xflat</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">vertcat</span><span class="p">(</span><span class="n">x0</span><span class="p">{:});</span>
+<span class="nb">norm</span><span class="p">(</span><span class="n">A</span><span class="o">*</span><span class="n">xflat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">inf</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The values are approximately <code class="docutils literal notranslate"><span class="pre">[1;</span> <span class="pre">0;</span> <span class="pre">-0.167]</span></code>. The consensus residual
+is zero, but line charging produces a reactive mismatch of −0.167 p.u.</p>
+</section>
+</section>
+<section id="where-the-eight-consensus-rows-come-from">
+<h2>Where the eight consensus rows come from<a class="headerlink" href="#where-the-eight-consensus-rows-come-from" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">create_local_consensus_matrix</span></code> assigns two rows to each distinct copy.
+Parallel circuits sharing a copy reuse its rows. Each row computes
+<strong>owner minus copy</strong> independently of branch orientation.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <msub>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <mi>b</mi>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mi>A</mi>
+  <mo>=</mo>
+  <mo stretchy="false">[</mo>
+  <msub>
+    <mi>A</mi>
+    <mn>1</mn>
+  </msub>
+  <mspace width="0.25em"></mspace>
+  <msub>
+    <mi>A</mi>
+    <mn>2</mn>
+  </msub>
+  <mo stretchy="false">]</mo>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mi>b</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+  <mo>.</mo>
+</math></div><p><code class="docutils literal notranslate"><span class="pre">AA{1}</span></code> has 18 columns and <code class="docutils literal notranslate"><span class="pre">AA{2}</span></code> has 14. In the stacked state, the
+second region starts at column 19. Bus 4 is local row 3 in region 1 and
+local row 5 in region 2.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component of bus 4</p></th>
+<th class="head text-right"><p>Owner column in <code class="docutils literal notranslate"><span class="pre">x</span></code></p></th>
+<th class="head text-right"><p>Copy column in <code class="docutils literal notranslate"><span class="pre">x</span></code></p></th>
+<th class="head text-right"><p>Row of <code class="docutils literal notranslate"><span class="pre">A</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Real, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>U</mi>
+    <mn>4</mn>
+  </msub>
+</math></span></p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-right"><p>18 + 5 = 23</p></td>
+<td class="text-right"><p>6</p></td>
+</tr>
+<tr class="row-odd"><td><p>Imaginary, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>W</mi>
+    <mn>4</mn>
+  </msub>
+</math></span></p></td>
+<td class="text-right"><p>7 + 3 = 10</p></td>
+<td class="text-right"><p>18 + 6 + 5 = 29</p></td>
+<td class="text-right"><p>8</p></td>
+</tr>
+</tbody>
+</table>
+<p>Increasing the copied real component by 0.01 p.u. changes only row 6.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">full</span><span class="p">(</span><span class="n">A</span><span class="p">([</span><span class="mi">6</span><span class="w"> </span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">3</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="mi">23</span><span class="w"> </span><span class="mi">29</span><span class="p">]))</span>
+<span class="n">trial</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">xflat</span><span class="p">;</span>
+<span class="n">trial</span><span class="p">(</span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">trial</span><span class="p">(</span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.01</span><span class="p">;</span>
+<span class="n">mismatch</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">trial</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="nb">find</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">mismatch</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">),</span><span class="w"> </span><span class="mi">6</span><span class="p">))</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">mismatch</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.01</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The selected rows are <code class="docutils literal notranslate"><span class="pre">[1</span> <span class="pre">0</span> <span class="pre">-1</span> <span class="pre">0]</span></code> and <code class="docutils literal notranslate"><span class="pre">[0</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">-1]</span></code>. The
+<a class="reference internal" href="algorithm.html"><span class="std std-doc">B-ALADIN iteration</span></a> uses all eight signed mismatches
+to coordinate the regions.</p>
+</section>
+<section id="return-one-physical-solution">
+<h2>Return one physical solution<a class="headerlink" href="#return-one-physical-solution" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">solution_back_to_mpc</span></code> takes the voltage at bus 4 from its owner and
+computes each physical branch flow once. Both terminal powers denote
+injections into the branch. Their active components sum to the loss.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">define_constants</span><span class="p">;</span>
+<span class="n">V4</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">complex</span><span class="p">(</span><span class="n">xopt</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">xopt</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+<span class="n">V4copy</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">complex</span><span class="p">(</span><span class="n">xopt</span><span class="p">(</span><span class="mi">23</span><span class="p">),</span><span class="w"> </span><span class="n">xopt</span><span class="p">(</span><span class="mi">29</span><span class="p">));</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">V4</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">V4copy</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">option</span><span class="p">.</span><span class="n">tol</span><span class="p">)</span>
+<span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">V4</span><span class="p">),</span><span class="w"> </span><span class="nb">angle</span><span class="p">(</span><span class="n">V4</span><span class="p">)</span><span class="o">*</span><span class="mi">180</span><span class="o">/</span><span class="nb">pi</span><span class="p">,</span><span class="w"> </span><span class="n">bus</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">VM</span><span class="p">),</span><span class="w"> </span><span class="n">bus</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">VA</span><span class="p">)]</span>
+<span class="n">branch</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">PF</span><span class="w"> </span><span class="n">PT</span><span class="p">])</span>
+<span class="n">loss_MW</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">branch</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="n">PF</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">branch</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="n">PT</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The voltage at bus 4 is approximately <strong>1.0942 p.u. at −2.4629°</strong>.
+The terminal injections into branch 9 are approximately −54.283 MW
+at bus 9 (from) and +54.578 MW at bus 4 (to). Power flows from bus 4
+to bus 9 with a loss of <strong>0.295 MW</strong>.</p>
+<p>The class example uses internal rows, a zero reference angle and
+<code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1e-8</span></code> for comparison with MIPS. The default is <code class="docutils literal notranslate"><span class="pre">1e-6</span></code>.
+<code class="docutils literal notranslate"><span class="pre">run_distopf</span></code> restores the original bus IDs, row order and reference
+angle, performs <a class="reference internal" href="results.html"><span class="std std-doc">independent network checks</span></a> and returns
+one row per input bus.</p>
+</section>
+<section id="connection-to-the-paper">
+<h2>Connection to the paper<a class="headerlink" href="#connection-to-the-paper" title="Link to this heading"></a></h2>
+<p>Xinliang Dai, Yuning Jiang, Yi Guo, Colin N. Jones, Moritz Diehl and
+Veit Hagenmeyer, <a class="reference external" href="https://arxiv.org/abs/2503.24086">Distributed AC Optimal Power Flow: A Scalable Solution
+for Large-Scale Problems</a>, Section II, equations (1) and (4).
+The paper’s Figure 1 illustrates decomposition on 57 buses. The diagram
+here is drawn from MATPOWER <code class="docutils literal notranslate"><span class="pre">case9</span></code> and the assignment in <code class="docutils literal notranslate"><span class="pre">test_9_rec.m</span></code>.
+The serial implementation uses a variable pair per generator and omits
+the active angle bounds of equation (1e).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="troubleshooting.html" class="btn btn-neutral float-left" title="Troubleshooting" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="algorithm.html" class="btn btn-neutral float-right" title="One B-ALADIN iteration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

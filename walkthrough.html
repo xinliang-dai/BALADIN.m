@@ -1,0 +1,441 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step through the nine-bus model &mdash; BALADIN.m</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+
+  
+    <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/walkthrough.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=7f41d439"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Check against centralized AC OPF" href="testing.html" />
+    <link rel="prev" title="One B-ALADIN iteration" href="algorithm.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #135958" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BALADIN.m
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Step through the nine-bus model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#inspect-the-case-before-splitting">Inspect the case before splitting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#trace-a-tie-line-through-the-regional-cases">Trace a tie line through the regional cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#inspect-the-regional-opf-before-solving">Inspect the regional OPF before solving</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#follow-one-b-aladin-iteration">Follow one B-ALADIN iteration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#plot-the-iteration-log">Plot the iteration log</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#inspect-a-large-partition-without-solving-the-opf">Inspect a large partition without solving the OPF</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="run_distopf.html">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #135958" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BALADIN.m</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Step through the nine-bus model</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="step-through-the-nine-bus-model">
+<h1>Step through the nine-bus model<a class="headerlink" href="#step-through-the-nine-bus-model" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">test_9_rec.m</span></code> splits MATPOWER <code class="docutils literal notranslate"><span class="pre">case9</span></code> into two regions, solves the
+rectangular AC OPF with B-ALADIN and compares the solution with centralized
+MIPS. Run the sections in order in the MATLAB editor, or run the full
+script from the project root with MATPOWER on the path.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">run</span><span class="p">(</span><span class="s">'src/example/rectangular/test_9_rec.m'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The script leaves the class folders on the MATLAB path and the regional
+models and iteration log in the workspace. See the
+<a class="reference internal" href="formulation.html"><span class="std std-doc">regional formulation</span></a> for the network diagram, row
+indices and consensus signs.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Where to pause</p></th>
+<th class="head"><p>What to inspect in MATLAB</p></th>
+<th class="head"><p>Expected for case9</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>After splitting</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mpcs.conn_info</span></code></p></td>
+<td><p>Tie lines 6 → 7 and 9 → 4</p></td>
+</tr>
+<tr class="row-odd"><td><p>After building the model</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mpcs.global_info.id_copy_bus{1}</span></code></p></td>
+<td><p>Copies of buses 7 and 9 in region 1</p></td>
+</tr>
+<tr class="row-even"><td><p>After assembling the matrices</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">size(A)</span></code></p></td>
+<td><p>8 consensus equations in 32 regional variables</p></td>
+</tr>
+<tr class="row-odd"><td><p>After coordination</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[logg.mu,</span> <span class="pre">logg.kkt,</span> <span class="pre">logg.primal_residual]</span></code></p></td>
+<td><p>One row per outer iteration</p></td>
+</tr>
+<tr class="row-even"><td><p>After the MIPS check</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[cost_error,</span> <span class="pre">state_error]</span></code></p></td>
+<td><p>Cost gap ≈ 4.26e-5 and maximum state error ≈ 5.89e-6 p.u. at <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1e-8</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<section id="inspect-the-case-before-splitting">
+<h2>Inspect the case before splitting<a class="headerlink" href="#inspect-the-case-before-splitting" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MatPowerCasefile</span></code> is a MATLAB value class. Assign the result of each
+update to a variable. Here <code class="docutils literal notranslate"><span class="pre">flat</span></code> has unit voltages and <code class="docutils literal notranslate"><span class="pre">mpc</span></code> retains
+the original case.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="c">% Run from the project root with MATPOWER on the path.</span>
+<span class="nb">addpath</span><span class="p">(</span><span class="nb">fullfile</span><span class="p">(</span><span class="nb">pwd</span><span class="p">,</span><span class="s">'src'</span><span class="p">,</span><span class="s">'app'</span><span class="p">))</span>
+<span class="n">mpc</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">MatPowerCasefile</span><span class="p">(</span><span class="s">'case9'</span><span class="p">);</span>
+<span class="n">flat</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">mpc</span><span class="p">.</span><span class="n">flat_start</span><span class="p">(</span><span class="s">'unit'</span><span class="p">);</span>
+<span class="n">Ybus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">flat</span><span class="p">.</span><span class="n">create_admittance_matrix</span><span class="p">();</span>
+<span class="n">solved</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">flat</span><span class="p">.</span><span class="n">run_power_flow</span><span class="p">(</span><span class="n">mpoption</span><span class="p">(</span><span class="s">'verbose'</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="s">'out.all'</span><span class="p">,</span><span class="mi">0</span><span class="p">));</span>
+<span class="nb">assert</span><span class="p">(</span><span class="n">solved</span><span class="p">.</span><span class="n">result</span><span class="p">.</span><span class="n">success</span><span class="p">)</span>
+<span class="p">[</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">vm</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">solved</span><span class="p">.</span><span class="n">extract_results</span><span class="p">(</span><span class="s">'PF'</span><span class="p">);</span>
+<span class="n">V</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">vm</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="nb">exp</span><span class="p">(</span>1<span class="nb">j</span><span class="o">*</span><span class="n">va</span><span class="p">);</span>
+<span class="n">balance_pu</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">norm</span><span class="p">(</span><span class="n">V</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="nb">conj</span><span class="p">(</span><span class="n">Ybus</span><span class="o">*</span><span class="n">V</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">complex</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">),</span><span class="w"> </span><span class="n">inf</span><span class="p">)</span>
+<span class="nb">help</span><span class="w"> </span><span class="n">MatPowerCasefile</span><span class="p">.</span><span class="n">external_to_internal</span>
+</pre></div>
+</div>
+<p>MATPOWER stores angles in degrees and power in MW and MVAr.
+<code class="docutils literal notranslate"><span class="pre">extract_results</span></code> uses radians for angles and per unit for voltage
+magnitudes and power. With <code class="docutils literal notranslate"><span class="pre">'PF'</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code> and <code class="docutils literal notranslate"><span class="pre">q</span></code> are net bus injections
+(online generation minus demand). With <code class="docutils literal notranslate"><span class="pre">'OPF'</span></code>, they are individual
+generator outputs.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>What it preserves or changes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MatPowerCasefile('case9')</span></code></p></td>
+<td><p>Applies MATPOWER’s in-service filtering and internal numbering</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MatPowerCasefile(loadcase('case9'))</span></code></p></td>
+<td><p>Keeps all input rows and IDs, including offline units</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">assign_bus_area</span></code></p></td>
+<td><p>A label vector or benchmark CSV or JSON file preserves bus order. A two-column table or MAT-file groups and renumbers buses by region.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">flat_start</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'unit'</span></code> keeps the input dispatch. The default uses the midpoints of the voltage and reactive power limits. If either reactive limit is infinite, it clips the initial <code class="docutils literal notranslate"><span class="pre">QG</span></code> to any finite bound.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">external_to_internal</span></code></p></td>
+<td><p>Renumbers buses in row order and records parent IDs. Request <code class="docutils literal notranslate"><span class="pre">[ids,</span> <span class="pre">local]</span></code> or <code class="docutils literal notranslate"><span class="pre">[ids,</span> <span class="pre">inverse,</span> <span class="pre">local]</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">internal_to_external</span></code></p></td>
+<td><p>Restores bus IDs and generator and branch references in the current row order</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">relax_angle_limit</span></code></p></td>
+<td><p>Sets a <strong>voltage magnitude</strong> band. Use <code class="docutils literal notranslate"><span class="pre">remove_angle_limit</span></code> to disable branch angle limits.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="trace-a-tie-line-through-the-regional-cases">
+<h2>Trace a tie line through the regional cases<a class="headerlink" href="#trace-a-tie-line-through-the-regional-cases" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">splitMPC</span></code> uses MATPOWER internal numbering. Call <code class="docutils literal notranslate"><span class="pre">split_mpc</span></code> after
+assigning areas and after each change to the partition or network.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="nb">fullfile</span><span class="p">(</span><span class="nb">pwd</span><span class="p">,</span><span class="s">'src'</span><span class="p">,</span><span class="s">'app'</span><span class="p">))</span>
+<span class="n">net</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">splitMPC</span><span class="p">(</span><span class="s">'case9'</span><span class="p">);</span>
+<span class="n">net</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">assign_bus_area</span><span class="p">([</span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">2</span><span class="p">]);</span>
+<span class="n">net</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">split_mpc</span><span class="p">();</span>
+<span class="p">[</span><span class="n">net</span><span class="p">.</span><span class="n">global_info</span><span class="p">.</span><span class="n">id_conn</span><span class="p">,</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">conn_info</span><span class="p">]</span><span class="w">   </span><span class="c">% branch row, regions, buses</span>
+<span class="n">local</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">mpc_local</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">local</span><span class="p">.</span><span class="n">i2e</span><span class="o">'</span><span class="w">                               </span><span class="c">% [1 3 4 5 6 7 9]</span>
+<span class="nb">assert</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">e2i</span><span class="p">{</span><span class="mi">1</span><span class="p">}(</span><span class="mi">9</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">local</span><span class="p">.</span><span class="n">i2e</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">9</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>In region 1, the first five rows represent core buses. The last two
+copy buses 7 and 9. On tie line 9 → 4, local rows 7 and 3 give the two
+terminal voltages. Region 2 owns bus 9 and copies bus 4. On line 6 → 7,
+region 1 copies bus 7 and region 2 copies bus 6. Only the owner enforces
+power balance at each bus.</p>
+<p>Each tie line here contributes four consensus equations, one for each
+real and imaginary voltage component at each end. Parallel circuits
+share the same copies and consensus equations but have separate flows.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Lookup</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">net.global_info.id_core_bus{i}</span></code></p></td>
+<td><p>Parent bus rows owned by region <code class="docutils literal notranslate"><span class="pre">i</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">net.global_info.id_copy_bus{i}</span></code></p></td>
+<td><p>Distinct neighboring bus rows copied into region <code class="docutils literal notranslate"><span class="pre">i</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">net.mpc_local(i).i2e(j)</span></code> and <code class="docutils literal notranslate"><span class="pre">net.e2i{i}(k)</span></code></p></td>
+<td><p>Local row <code class="docutils literal notranslate"><span class="pre">j</span></code> to parent row <code class="docutils literal notranslate"><span class="pre">k</span></code> and back</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">net.global_info.id_gen{i}</span></code></p></td>
+<td><p>Parent generator rows in local order, including separate units at one bus</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">net.global_info.id_branch{i}</span></code></p></td>
+<td><p>Parent branch rows in local order, internal lines first and tie lines last</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">net.global_info.id_conn(t)</span></code></p></td>
+<td><p>Parent branch row for tie <code class="docutils literal notranslate"><span class="pre">t</span></code> in <code class="docutils literal notranslate"><span class="pre">net.conn_info</span></code>, distinguishing parallel circuits</p></td>
+</tr>
+</tbody>
+</table>
+<p>For nonconsecutive bus IDs, keep <code class="docutils literal notranslate"><span class="pre">internal</span> <span class="pre">=</span> <span class="pre">ext2int(raw)</span></code>.
+<code class="docutils literal notranslate"><span class="pre">internal.order.bus.i2e(k)</span></code> gives the original ID for parent row <code class="docutils literal notranslate"><span class="pre">k</span></code>.
+Sorting by area adds another permutation.</p>
+<p>Export region 1 with <code class="docutils literal notranslate"><span class="pre">net.save_local_mpc('region1.mat',</span> <span class="pre">1)</span></code>. The default
+is region 2. A regional case may lack a reference bus or generators
+needed for a stand-alone power flow.</p>
+</section>
+<section id="inspect-the-regional-opf-before-solving">
+<h2>Inspect the regional OPF before solving<a class="headerlink" href="#inspect-the-regional-opf-before-solving" title="Link to this heading"></a></h2>
+<p>From the project root, build the constraints and derivatives of
+<code class="docutils literal notranslate"><span class="pre">test_9_rec.m</span></code> without starting B-ALADIN.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">app</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">fullfile</span><span class="p">(</span><span class="nb">pwd</span><span class="p">,</span><span class="s">'src'</span><span class="p">,</span><span class="s">'app'</span><span class="p">);</span>
+<span class="n">opf</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">fullfile</span><span class="p">(</span><span class="n">app</span><span class="p">,</span><span class="s">'create_OPF'</span><span class="p">);</span>
+<span class="nb">addpath</span><span class="p">(</span><span class="n">app</span><span class="p">,</span><span class="n">opf</span><span class="p">,</span><span class="nb">fullfile</span><span class="p">(</span><span class="n">opf</span><span class="p">,</span><span class="s">'rectangular'</span><span class="p">))</span>
+<span class="n">mpcs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">splitMPC</span><span class="p">(</span><span class="s">'case9'</span><span class="p">);</span>
+<span class="n">mpcs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">mpcs</span><span class="p">.</span><span class="n">assign_bus_area</span><span class="p">([</span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">2</span><span class="p">]);</span>
+<span class="n">mpcs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">mpcs</span><span class="p">.</span><span class="n">split_mpc</span><span class="p">();</span>
+<span class="n">problem</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">parseDistProblem</span><span class="p">(</span><span class="n">mpcs</span><span class="p">,</span><span class="mi">100</span><span class="p">);</span>
+<span class="p">[</span><span class="n">fi</span><span class="p">,</span><span class="n">con</span><span class="p">,</span><span class="n">lbx</span><span class="p">,</span><span class="n">ubx</span><span class="p">,</span><span class="n">x0</span><span class="p">,</span><span class="n">lbc</span><span class="p">,</span><span class="n">ubc</span><span class="p">,</span><span class="n">AA</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">sigma</span><span class="p">,</span><span class="n">lam0</span><span class="p">,</span><span class="n">entries</span><span class="p">,</span><span class="n">sens</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">...</span>
+<span class="w">    </span><span class="n">problem</span><span class="p">.</span><span class="n">create_distributed_opf</span><span class="p">(</span><span class="s">'rectangular'</span><span class="p">);</span>
+
+<span class="n">A</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">horzcat</span><span class="p">(</span><span class="n">AA</span><span class="p">{:});</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">norm</span><span class="p">(</span><span class="n">A</span><span class="o">*</span><span class="nb">vertcat</span><span class="p">(</span><span class="n">x0</span><span class="p">{:})</span><span class="o">-</span><span class="n">b</span><span class="p">,</span><span class="n">inf</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">)</span>
+<span class="nb">i</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">x0</span><span class="p">{</span><span class="nb">i</span><span class="p">};</span>
+<span class="n">lam</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">zeros</span><span class="p">(</span><span class="nb">size</span><span class="p">(</span><span class="n">lbc</span><span class="p">{</span><span class="nb">i</span><span class="p">}));</span>
+<span class="p">[</span><span class="n">g</span><span class="p">,</span><span class="n">J</span><span class="p">,</span><span class="n">H</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">sens</span><span class="p">{</span><span class="nb">i</span><span class="p">}(</span><span class="n">x</span><span class="p">,</span><span class="n">lam</span><span class="p">);</span>
+<span class="nb">size</span><span class="p">(</span><span class="n">J</span><span class="p">)</span><span class="w">                          </span><span class="c">% 30 rows, 18 columns</span>
+<span class="nb">full</span><span class="p">([</span><span class="n">lbc</span><span class="p">{</span><span class="nb">i</span><span class="p">},</span><span class="w"> </span><span class="n">con</span><span class="p">{</span><span class="nb">i</span><span class="p">}(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">ubc</span><span class="p">{</span><span class="nb">i</span><span class="p">}])</span><span class="w">   </span><span class="c">% lower bound, value, upper bound</span>
+</pre></div>
+</div>
+<p>The columns of <code class="docutils literal notranslate"><span class="pre">J</span></code> follow the state order <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">=</span> <span class="pre">[U;</span> <span class="pre">W;</span> <span class="pre">Pg;</span> <span class="pre">Qg]</span></code>.
+The four vectors in <code class="docutils literal notranslate"><span class="pre">entries{i}</span></code> index these blocks. Region 1 has seven
+complex voltages (five core buses and two copies) and two generators.
+The state bounds <code class="docutils literal notranslate"><span class="pre">lbx</span></code> and <code class="docutils literal notranslate"><span class="pre">ubx</span></code> are in per unit.
+<code class="docutils literal notranslate"><span class="pre">x(entries{1}{3})</span> <span class="pre">*</span> <span class="pre">mpcs.baseMVA</span></code> gives the active generation in MW
+used by <code class="docutils literal notranslate"><span class="pre">fi{1}</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Rows of <code class="docutils literal notranslate"><span class="pre">con{1}(x)</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code></p></th>
+<th class="head"><p>Quantity in the nine-bus example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1–7</p></td>
+<td><p>Squared voltage magnitudes <code class="docutils literal notranslate"><span class="pre">U.^2</span> <span class="pre">+</span> <span class="pre">W.^2</span></code> at core buses and copies</p></td>
+</tr>
+<tr class="row-odd"><td><p>8–13 and 14–19</p></td>
+<td><p>Squared apparent power minus squared rating in per unit, first at the six from ends and then at the six to ends</p></td>
+</tr>
+<tr class="row-even"><td><p>20–24 and 25–29</p></td>
+<td><p>Active and reactive power balance at the five core buses, computed as network injection plus demand minus generation</p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p>Imaginary voltage at the reference bus, fixed at zero</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">g</span></code> is the cost gradient. <code class="docutils literal notranslate"><span class="pre">H</span></code> is the Hessian of the local Lagrangian
+<code class="docutils literal notranslate"><span class="pre">fi{i}(x)</span> <span class="pre">+</span> <span class="pre">lam'</span> <span class="pre">*</span> <span class="pre">con{i}(x)</span></code>. The multipliers <code class="docutils literal notranslate"><span class="pre">lam</span></code> follow the rows
+above. Setting them to zero gives the cost Hessian.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lam0</span></code> initializes the eight multipliers for <code class="docutils literal notranslate"><span class="pre">A*xopt</span> <span class="pre">=</span> <span class="pre">b</span></code>. Each row
+subtracts a voltage copy from its owner. In <code class="docutils literal notranslate"><span class="pre">sigma</span></code>, both components
+of each shared voltage have weight 100.</p>
+<p>To inspect the same model as one object, use
+<code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">problem.create_distributed_opf('rectangular')</span></code>. Examine
+<code class="docutils literal notranslate"><span class="pre">model.Nxi</span></code>, <code class="docutils literal notranslate"><span class="pre">model.y0</span></code>, <code class="docutils literal notranslate"><span class="pre">model.Ai</span></code> and <code class="docutils literal notranslate"><span class="pre">model.sens</span></code>. See
+<code class="docutils literal notranslate"><span class="pre">parseDistProblem</span></code> and <code class="docutils literal notranslate"><span class="pre">create_local_opf_rec</span></code> for indexing and units.</p>
+</section>
+<section id="follow-one-b-aladin-iteration">
+<h2>Follow one B-ALADIN iteration<a class="headerlink" href="#follow-one-b-aladin-iteration" title="Link to this heading"></a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">test_9_rec.m</span></code> to restore the original workspace after the model
+checks. The call to <code class="docutils literal notranslate"><span class="pre">initialALADIN</span></code> rebuilds the scaled regional models
+without repeating the optimization.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">run</span><span class="p">(</span><span class="s">'src/example/rectangular/test_9_rec.m'</span><span class="p">)</span>
+<span class="n">solver</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">initialALADIN</span><span class="p">(</span><span class="n">local_funs</span><span class="p">,</span><span class="n">x0</span><span class="p">,</span><span class="n">AA</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">sigma</span><span class="p">,</span><span class="n">option</span><span class="p">);</span>
+<span class="n">nlp</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">solver</span><span class="p">.</span><span class="n">decoupled_nlp</span><span class="p">;</span>
+<span class="p">[[</span><span class="n">nlp</span><span class="p">.</span><span class="n">Nxi</span><span class="p">]</span><span class="o">'</span><span class="w"> </span><span class="p">[</span><span class="n">nlp</span><span class="p">.</span><span class="n">Niq</span><span class="p">]</span><span class="o">'</span><span class="w"> </span><span class="p">[</span><span class="n">nlp</span><span class="p">.</span><span class="n">Neq</span><span class="p">]</span><span class="o">'</span><span class="p">]</span><span class="w">    </span><span class="c">% [18 34 11; 14 26 8]</span>
+
+<span class="n">k</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="nb">norm</span><span class="p">(</span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="o">-</span><span class="n">b</span><span class="p">,</span><span class="n">inf</span><span class="p">)</span><span class="w">             </span><span class="c">% inf_pr at the first local solutions</span>
+<span class="n">logg</span><span class="p">.</span><span class="n">iter_local</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w">                  </span><span class="c">% SQP steps in each region</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">Y</span><span class="p">(:,</span><span class="n">k</span><span class="p">),</span><span class="n">logg</span><span class="p">.</span><span class="n">Z</span><span class="p">(:,</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">)))</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="n">xopt</span><span class="p">,</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="k">end</span><span class="p">)))</span>
+</pre></div>
+</div>
+<p>Region 1 has 18 state variables. <code class="docutils literal notranslate"><span class="pre">build_barrier_functions</span></code> adds one
+positive slack per finite inequality side. Two generators contribute
+8 bounds on active and reactive power, seven voltage magnitudes add
+14 bounds and six rated lines add 12 terminal limits. This gives
+34 slacks. The 10 power balances and reference condition give 11 equalities.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Where to pause in <code class="docutils literal notranslate"><span class="pre">run_distributed_algorithm</span></code></p></th>
+<th class="head"><p>What to inspect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>After <code class="docutils literal notranslate"><span class="pre">solve_NLP</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">zi{i}</span></code> is the starting point and proximal center. Column <code class="docutils literal notranslate"><span class="pre">k</span></code> of <code class="docutils literal notranslate"><span class="pre">logg.X</span></code> stacks the local solutions <code class="docutils literal notranslate"><span class="pre">xi{i}</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>After <code class="docutils literal notranslate"><span class="pre">check_termination_condition</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">logg.barrier_kkt(k)</span></code> controls the barrier update. Convergence requires both <code class="docutils literal notranslate"><span class="pre">logg.kkt(k)</span></code> and <code class="docutils literal notranslate"><span class="pre">logg.mu(k)</span></code> to be at most <code class="docutils literal notranslate"><span class="pre">option.tol</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>After <code class="docutils literal notranslate"><span class="pre">condensing_derivatives</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sens_local(i)</span></code> stores the regional linear system solutions. <code class="docutils literal notranslate"><span class="pre">sens(i)</span></code> holds their projections for the coordinator.</p></td>
+</tr>
+<tr class="row-odd"><td><p>After the Schur complement solve</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dlam</span></code> has one entry per consensus equation. <code class="docutils literal notranslate"><span class="pre">localDerivative</span></code> uses these eight increments to recover <code class="docutils literal notranslate"><span class="pre">dxi</span></code>, <code class="docutils literal notranslate"><span class="pre">dsi</span></code>, <code class="docutils literal notranslate"><span class="pre">dlam_eq</span></code> and <code class="docutils literal notranslate"><span class="pre">dlam_iq</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>After step selection</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fraction2boundary</span></code> limits the regional steps. The solver takes the minimum across regions separately for the primal and dual step lengths.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">logg.mu(k)</span></code> records the barrier parameter at evaluation. For <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>,
+if <code class="docutils literal notranslate"><span class="pre">barrier_kkt</span> <span class="pre">&lt;=</span> <span class="pre">10*mu</span></code>, the next target is
+<code class="docutils literal notranslate"><span class="pre">max(tol/100,</span> <span class="pre">min(mu/5,</span> <span class="pre">mu^1.5))</span></code>. At convergence or the iteration
+limit, the solver skips coordination, so the final columns of <code class="docutils literal notranslate"><span class="pre">Y</span></code> and
+<code class="docutils literal notranslate"><span class="pre">X</span></code> coincide. See the <a class="reference internal" href="algorithm.html"><span class="std std-doc">B-ALADIN iteration</span></a> for the
+residuals and Schur complement derivation.</p>
+</section>
+<section id="plot-the-iteration-log">
+<h2>Plot the iteration log<a class="headerlink" href="#plot-the-iteration-log" title="Link to this heading"></a></h2>
+<p>Use the log and MIPS reference from <code class="docutils literal notranslate"><span class="pre">test_9_rec.m</span></code>.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">logg</span><span class="p">.</span><span class="n">plot_iter_info</span><span class="p">()</span>
+<span class="n">logg</span><span class="p">.</span><span class="n">plot_distance</span><span class="p">(</span><span class="n">xref</span><span class="p">,</span><span class="w"> </span><span class="n">fref</span><span class="p">,</span><span class="w"> </span><span class="nb">Inf</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first plot shows the regional and coordinated steps and stopping
+residuals. The second gives the maximum state error relative to MIPS,
+including the voltage copies. Call <code class="docutils literal notranslate"><span class="pre">logg.plot_distance(xref)</span></code> for the
+2-norm without the cost panel.</p>
+</section>
+<section id="inspect-a-large-partition-without-solving-the-opf">
+<h2>Inspect a large partition without solving the OPF<a class="headerlink" href="#inspect-a-large-partition-without-solving-the-opf" title="Link to this heading"></a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">case1888rte</span></code>, the bus IDs are nonconsecutive and unsorted. The JSON
+partition indexes <strong>input bus rows</strong>. MATPOWER retains all 1,888 rows
+in this case, so the labels also match the internal bus order.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="nb">fullfile</span><span class="p">(</span><span class="nb">pwd</span><span class="p">,</span><span class="s">'src'</span><span class="p">,</span><span class="s">'app'</span><span class="p">))</span>
+<span class="n">rte</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">MatPowerCasefile</span><span class="p">(</span><span class="s">'case1888rte'</span><span class="p">);</span>
+<span class="n">rte</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rte</span><span class="p">.</span><span class="n">assign_bus_area</span><span class="p">(</span><span class="s">'pglib_opf_case1888_rte.part15.json'</span><span class="p">);</span>
+<span class="n">net</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">splitMPC</span><span class="p">(</span><span class="n">rte</span><span class="p">);</span>
+<span class="n">net</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">split_mpc</span><span class="p">();</span>
+<span class="nb">assert</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">Nregion</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">15</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">Nconn</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">132</span><span class="p">)</span>
+<span class="n">net</span><span class="p">.</span><span class="n">conn_info</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">,:)</span><span class="w">   </span><span class="c">% from region, to region, from bus, to bus</span>
+</pre></div>
+</div>
+<p>When <code class="docutils literal notranslate"><span class="pre">ext2int</span></code> removes buses, read the labels in input order and select
+the in-service rows, as <code class="docutils literal notranslate"><span class="pre">run_distopf</span></code> does for saved partitions.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="nb">fullfile</span><span class="p">(</span><span class="nb">pwd</span><span class="p">,</span><span class="s">'src'</span><span class="p">,</span><span class="s">'app'</span><span class="p">))</span>
+<span class="n">raw</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">loadcase</span><span class="p">(</span><span class="s">'case1354pegase'</span><span class="p">);</span>
+<span class="n">labels</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">MatPowerCasefile</span><span class="p">.</span><span class="n">read_partition</span><span class="p">(</span><span class="s">'case1354pegase_10.csv'</span><span class="p">,</span><span class="w"> </span><span class="nb">size</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">bus</span><span class="p">,</span><span class="mi">1</span><span class="p">));</span>
+<span class="n">internal</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">ext2int</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
+<span class="n">pegase</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">MatPowerCasefile</span><span class="p">(</span><span class="n">internal</span><span class="p">);</span>
+<span class="n">pegase</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">pegase</span><span class="p">.</span><span class="n">assign_bus_area</span><span class="p">(</span><span class="n">labels</span><span class="p">(</span><span class="n">internal</span><span class="p">.</span><span class="n">order</span><span class="p">.</span><span class="n">bus</span><span class="p">.</span><span class="n">status</span><span class="p">.</span><span class="n">on</span><span class="p">));</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="algorithm.html" class="btn btn-neutral float-left" title="One B-ALADIN iteration" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="testing.html" class="btn btn-neutral float-right" title="Check against centralized AC OPF" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1146 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One B-ALADIN iteration &mdash; BALADIN.m</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+
+  
+    <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/algorithm.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=7f41d439"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Step through the nine-bus model" href="walkthrough.html" />
+    <link rel="prev" title="Regional AC optimal power flow" href="formulation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #135958" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            BALADIN.m
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">One B-ALADIN iteration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#read-the-three-points-in-the-log">Read the three points in the log</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#solve-the-regional-problems">1. Solve the regional problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#decide-whether-to-stop-or-lower-the-barrier">2. Decide whether to stop or lower the barrier</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#eliminate-the-local-variables">3. Eliminate the local variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#solve-the-shared-system-and-recover-a-step">4. Solve the shared system and recover a step</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#keep-the-positive-variables-inside-their-bounds">5. Keep the positive variables inside their bounds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#connection-to-the-paper">Connection to the paper</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="run_distopf.html">run_distopf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="baladin_options.html">baladin_options</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_baladin.html">test_baladin</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #135958" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">BALADIN.m</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">One B-ALADIN iteration</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="one-b-aladin-iteration">
+<h1>One B-ALADIN iteration<a class="headerlink" href="#one-b-aladin-iteration" title="Link to this heading"></a></h1>
+<p>Barrier ALADIN (B-ALADIN) alternates between regional optimization and
+coordination. In the <a class="reference internal" href="formulation.html"><span class="std std-doc">nine-bus model</span></a>, the two regions
+have 32 state variables. Regional elimination reduces the coordination
+problem to a Schur complement system for eight multiplier increments,
+one per voltage consensus equation.</p>
+<p>The driver solves the regional problems sequentially in one MATLAB
+process. <code class="docutils literal notranslate"><span class="pre">AlgOption.serial</span></code> selects analytical derivatives, sequential
+quadratic programming (SQP) and MATLAB backslash for linear systems.</p>
+<section id="read-the-three-points-in-the-log">
+<h2>Read the three points in the log<a class="headerlink" href="#read-the-three-points-in-the-log" title="Link to this heading"></a></h2>
+<p>Run the example from the project root or start at <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">1</span></code> if the
+example variables are already in the workspace.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">run</span><span class="p">(</span><span class="s">'src/example/rectangular/test_9_rec.m'</span><span class="p">)</span>
+<span class="n">k</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="n">r</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">[</span><span class="n">r</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="w"> </span><span class="n">r</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span><span class="w"> </span><span class="nb">norm</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">inf</span><span class="p">)]</span>
+<span class="n">logg</span><span class="p">.</span><span class="n">iter_local</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column at iteration <code class="docutils literal notranslate"><span class="pre">k</span></code></p></th>
+<th class="head"><p>Role in <code class="docutils literal notranslate"><span class="pre">run_distributed_algorithm</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logg.Z(:,k)</span></code></p></td>
+<td><p>Regional starting points and centers of the local penalties</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">logg.X(:,k)</span></code></p></td>
+<td><p>Local solutions used for the stopping test</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logg.Y(:,k)</span></code></p></td>
+<td><p>Coordinated points passed to <code class="docutils literal notranslate"><span class="pre">Z(:,k+1)</span></code> if another iteration follows</p></td>
+</tr>
+</tbody>
+</table>
+<p>All voltage copies agree at the flat start. After three SQP steps in
+each region, the real and imaginary voltage mismatches at bus 4 are
+approximately −0.0049 and −0.0509 p.u., respectively. The imaginary
+component has the largest absolute mismatch in the network.</p>
+</section>
+<section id="solve-the-regional-problems">
+<h2>1. Solve the regional problems<a class="headerlink" href="#solve-the-regional-problems" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>c</mi>
+    <mi>ℓ</mi>
+    <mi>E</mi>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mn>0</mn>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>c</mi>
+    <mi>ℓ</mi>
+    <mi>I</mi>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>≤</mo>
+  <mn>0</mn>
+</math></span> denote the local
+equalities and one-sided inequalities. <code class="docutils literal notranslate"><span class="pre">build_barrier_functions</span></code> introduces
+one positive slack per finite inequality bound. Distinct lower and upper
+bounds on <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>U</mi>
+    <mi>i</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <msubsup>
+    <mi>W</mi>
+    <mi>i</mi>
+    <mn>2</mn>
+  </msubsup>
+</math></span> thus require two slacks.</p>
+<p>The local problem at center <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>z</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>, shared multiplier <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>λ</mi>
+</math></span> and
+barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>μ</mi>
+</math></span> is</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <munder>
+    <mo movablelimits="true">min</mo>
+    <mrow>
+      <msub>
+        <mi>x</mi>
+        <mi>ℓ</mi>
+      </msub>
+      <mo>,</mo>
+      <msub>
+        <mi>s</mi>
+        <mi>ℓ</mi>
+      </msub>
+    </mrow>
+  </munder>
+  <mspace width="0.2778em"></mspace>
+  <munderover>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">~</mo>
+  </munderover>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>−</mo>
+  <mi>μ</mi>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mi>j</mi>
+  </munder>
+  <mi>log</mi>
+  <mo>&ApplyFunction;</mo>
+  <msub>
+    <mi>s</mi>
+    <mrow>
+      <mi>ℓ</mi>
+      <mi>j</mi>
+    </mrow>
+  </msub>
+  <mo>+</mo>
+  <msup>
+    <mi>λ</mi>
+    <mi>⊤</mi>
+  </msup>
+  <msub>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>+</mo>
+  <mfrac>
+    <mi>ρ</mi>
+    <mn>2</mn>
+  </mfrac>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
+  <msub>
+    <mi>z</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msup>
+    <mo stretchy="false">)</mo>
+    <mi>⊤</mi>
+  </msup>
+  <msub>
+    <mi class="capital-greek">Σ</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
+  <msub>
+    <mi>z</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+</math></div><div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msubsup>
+    <mi>c</mi>
+    <mi>ℓ</mi>
+    <mi>E</mi>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mn>0</mn>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msubsup>
+    <mi>c</mi>
+    <mi>ℓ</mi>
+    <mi>I</mi>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <mn>0</mn>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>&gt;</mo>
+  <mn>0</mn>
+  <mo>.</mo>
+</math></div><p>Strict positivity applies only to the slacks. Each component of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>
+has its own bounds. <code class="docutils literal notranslate"><span class="pre">initialALADIN</span></code> sets a common cost scale <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>D</mi>
+    <mi>f</mi>
+  </msub>
+</math></span> such
+that <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <munderover>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">~</mo>
+  </munderover>
+  <mo>=</mo>
+  <msub>
+    <mi>D</mi>
+    <mi>f</mi>
+  </msub>
+  <msub>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>. Each nonlinear row and its bounds share
+a row-specific scale. The threshold <code class="docutils literal notranslate"><span class="pre">gmax</span></code> controls both scales. Reported
+costs retain their original units.</p>
+<p>The diagonal entries of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi class="capital-greek">Σ</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> equal <code class="docutils literal notranslate"><span class="pre">boundary_weight</span></code> for both
+voltage components of shared buses, including copies, and one elsewhere.
+The penalty parameter <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ρ</mi>
+</math></span> is fixed. See <a class="reference internal" href="options.html"><span class="std std-doc">solver settings</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">solve_nlp_sqp</span></code> computes an approximate local solution. When <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>μ</mi>
+  <mo>&lt;</mo>
+  <mn>0.01</mn>
+</math></span>
+and the shared multiplier vector is nonzero, the serial solver skips
+local Newton steps and evaluates derivatives at the incoming point.
+Coordination can therefore proceed with <code class="docutils literal notranslate"><span class="pre">max_local</span></code> equal to zero.</p>
+</section>
+<section id="decide-whether-to-stop-or-lower-the-barrier">
+<h2>2. Decide whether to stop or lower the barrier<a class="headerlink" href="#decide-whether-to-stop-or-lower-the-barrier" title="Link to this heading"></a></h2>
+<p>We omit the region index for local quantities.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>MATLAB name</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>s</mi>
+  <mo>,</mo>
+  <mi>κ</mi>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">si</span></code>, <code class="docutils literal notranslate"><span class="pre">lam_iq</span></code></p></td>
+<td><p>Positive slacks and inequality multipliers</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>γ</mi>
+  <mo>,</mo>
+  <mi>λ</mi>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lam_eq</span></code>, <code class="docutils literal notranslate"><span class="pre">lam_cons</span></code></p></td>
+<td><p>Local equality and shared voltage multipliers</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>R</mi>
+  <mo>,</mo>
+  <mi>J</mi>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sens.Ji</span></code>, <code class="docutils literal notranslate"><span class="pre">sens.Je</span></code></p></td>
+<td><p>Row Jacobians of the one-sided inequalities and equalities</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>r</mi>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <msub>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
+  <mi>b</mi>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">consensus_res</span></code></p></td>
+<td><p>Signed mismatch of owners and copies</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">check_termination_condition</span></code> evaluates two Karush–Kuhn–Tucker (KKT)
+residuals at the same local solutions. Both include consensus, local
+feasibility and scaled stationarity without the proximal penalty.
+Only the complementarity target differs.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Log field</p></th>
+<th class="head"><p>Complementarity residual</p></th>
+<th class="head"><p>Decision</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">barrier_kkt</span></code></p></td>
+<td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mi>s</mi>
+  <mo>⊙</mo>
+  <mi>κ</mi>
+  <mo>−</mo>
+  <mi>μ</mi>
+  <mn>𝟏</mn>
+  <msub>
+    <mo stretchy="false">|</mo>
+    <mi>∞</mi>
+  </msub>
+</math></span></p></td>
+<td><p>Reduce the barrier for <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>k</mi>
+  <mo>&gt;</mo>
+  <mn>1</mn>
+</math></span> if the combined residual is at most <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mn>10</mn>
+  <mi>μ</mi>
+</math></span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kkt</span></code></p></td>
+<td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mi>s</mi>
+  <mo>⊙</mo>
+  <mi>κ</mi>
+  <msub>
+    <mo stretchy="false">|</mo>
+    <mi>∞</mi>
+  </msub>
+</math></span></p></td>
+<td><p>Stop when the combined residual and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>μ</mi>
+</math></span> are both at most <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>At convergence or the iteration limit, the solver returns the evaluated
+point without further coordination. <code class="docutils literal notranslate"><span class="pre">run_distopf</span></code> also checks
+<a class="reference internal" href="results.html"><span class="std std-doc">physical feasibility</span></a> before reporting success.</p>
+<p>The first coordination step retains the initial target. When the barrier
+reduction test holds, the new target for tolerance <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ϵ</mi>
+</math></span> (<code class="docutils literal notranslate"><span class="pre">tol</span></code>) is</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+  <mo>=</mo>
+  <mo>max</mo>
+  <mrow>
+    <mo>(</mo>
+    <mfrac>
+      <mi>ϵ</mi>
+      <mn>100</mn>
+    </mfrac>
+    <mo>,</mo>
+    <mo>min</mo>
+    <mrow>
+      <mo>(</mo>
+      <mfrac>
+        <mi>μ</mi>
+        <mn>5</mn>
+      </mfrac>
+      <mo>,</mo>
+      <msup>
+        <mi>μ</mi>
+        <mn>1.5</mn>
+      </msup>
+      <mo>)</mo>
+    </mrow>
+    <mo>)</mo>
+  </mrow>
+  <mo>.</mo>
+</math></div><p>Otherwise, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+  <mo>=</mo>
+  <mi>μ</mi>
+</math></span>. In this example the first three entries of
+<code class="docutils literal notranslate"><span class="pre">logg.mu</span></code> are 0.1, 0.1 and 0.02.</p>
+</section>
+<section id="eliminate-the-local-variables">
+<h2>3. Eliminate the local variables<a class="headerlink" href="#eliminate-the-local-variables" title="Link to this heading"></a></h2>
+<p>The regional Newton system combines stationarity, primal feasibility
+and complementarity. For the scaled model, the stationarity residual
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>L</mi>
+    <mi>x</mi>
+  </msub>
+</math></span> and Lagrangian Hessian <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>H</mi>
+</math></span> before slack elimination are</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>L</mi>
+    <mi>x</mi>
+  </msub>
+  <mo>=</mo>
+  <mi>∇</mi>
+  <mover accent="true">
+    <mi>f</mi>
+    <mo stretchy="false">~</mo>
+  </mover>
+  <mo>+</mo>
+  <msup>
+    <mi>R</mi>
+    <mi>⊤</mi>
+  </msup>
+  <mi>κ</mi>
+  <mo>+</mo>
+  <msup>
+    <mi>J</mi>
+    <mi>⊤</mi>
+  </msup>
+  <mi>γ</mi>
+  <mo>+</mo>
+  <msubsup>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+    <mi>⊤</mi>
+  </msubsup>
+  <mi>λ</mi>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mi>H</mi>
+  <mo>=</mo>
+  <mfrac>
+    <mrow>
+      <mi>∂</mi>
+      <msub>
+        <mi>L</mi>
+        <mi>x</mi>
+      </msub>
+    </mrow>
+    <mrow>
+      <mi>∂</mi>
+      <mi>x</mi>
+    </mrow>
+  </mfrac>
+  <mo>.</mo>
+</math></div><p>With <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>S</mi>
+  <mo>=</mo>
+  <mi mathvariant="normal">diag</mi>
+  <mo>&ApplyFunction;</mo>
+  <mo stretchy="false">(</mo>
+  <mi>s</mi>
+  <mo stretchy="false">)</mo>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>D</mi>
+  <mo>=</mo>
+  <mi mathvariant="normal">diag</mi>
+  <mo>&ApplyFunction;</mo>
+  <mo stretchy="false">(</mo>
+  <mi>κ</mi>
+  <mo stretchy="false">)</mo>
+</math></span>,
+eliminating the slack and inequality multiplier directions gives</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>K</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <mrow>
+    <mo>[</mo>
+    <mtable>
+      <mtr>
+        <mtd>
+          <mi>H</mi>
+          <mo>+</mo>
+          <msup>
+            <mi>R</mi>
+            <mi>⊤</mi>
+          </msup>
+          <msup>
+            <mi>S</mi>
+            <mrow>
+              <mo>−</mo>
+              <mn>1</mn>
+            </mrow>
+          </msup>
+          <mi>D</mi>
+          <mi>R</mi>
+        </mtd>
+        <mtd>
+          <msup>
+            <mi>J</mi>
+            <mi>⊤</mi>
+          </msup>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mi>J</mi>
+        </mtd>
+        <mtd>
+          <mn>0</mn>
+        </mtd>
+      </mtr>
+    </mtable>
+    <mo>]</mo>
+  </mrow>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msub>
+    <mi>q</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <mrow>
+    <mo>[</mo>
+    <mtable>
+      <mtr>
+        <mtd>
+          <msub>
+            <mi>L</mi>
+            <mi>x</mi>
+          </msub>
+          <mo>+</mo>
+          <msup>
+            <mi>R</mi>
+            <mi>⊤</mi>
+          </msup>
+          <msup>
+            <mi>S</mi>
+            <mrow>
+              <mo>−</mo>
+              <mn>1</mn>
+            </mrow>
+          </msup>
+          <mo stretchy="false">(</mo>
+          <mi>D</mi>
+          <msup>
+            <mi>c</mi>
+            <mi>I</mi>
+          </msup>
+          <mo>+</mo>
+          <msub>
+            <mi>μ</mi>
+            <mo>+</mo>
+          </msub>
+          <mn>𝟏</mn>
+          <mo stretchy="false">)</mo>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <msup>
+            <mi>c</mi>
+            <mi>E</mi>
+          </msup>
+        </mtd>
+      </mtr>
+    </mtable>
+    <mo>]</mo>
+  </mrow>
+  <mo>.</mo>
+</math></div><p>Solving with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>S</mi>
+</math></span> amounts to componentwise division by the slacks.
+<code class="docutils literal notranslate"><span class="pre">condensing_derivatives</span></code> excludes the local SQP penalty and uses the
+updated target <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+</math></span>. <code class="docutils literal notranslate"><span class="pre">Hbar</span></code> stores <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>K</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> and <code class="docutils literal notranslate"><span class="pre">gx</span></code> includes the
+updated target contribution.</p>
+<p>Appending zero columns for the local equality multipliers gives
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <munderover>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+  <mo>=</mo>
+  <mo stretchy="false">[</mo>
+  <msub>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mspace width="0.25em"></mspace>
+  <mn>0</mn>
+  <mo stretchy="false">]</mo>
+</math></span>. The local Newton equation is</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>K</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mrow>
+    <mo>[</mo>
+    <mtable>
+      <mtr>
+        <mtd>
+          <mi class="capital-greek">Δ</mi>
+          <msub>
+            <mi>x</mi>
+            <mi>ℓ</mi>
+          </msub>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mi class="capital-greek">Δ</mi>
+          <msub>
+            <mi>γ</mi>
+            <mi>ℓ</mi>
+          </msub>
+        </mtd>
+      </mtr>
+    </mtable>
+    <mo>]</mo>
+  </mrow>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <msub>
+    <mi>q</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
+  <msup>
+    <munderover>
+      <mi>A</mi>
+      <mi>ℓ</mi>
+      <mo stretchy="false">ˉ</mo>
+    </munderover>
+    <mi>⊤</mi>
+  </msup>
+  <mi class="capital-greek">Δ</mi>
+  <mi>λ</mi>
+  <mo>.</mo>
+</math></div><p>A single solve with multiple right-hand sides gives the response
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>v</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> to the local residual and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>T</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> to the shared multiplier.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>K</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>v</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <msub>
+    <mi>q</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msub>
+    <mi>K</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>T</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <msup>
+    <munderover>
+      <mi>A</mi>
+      <mi>ℓ</mi>
+      <mo stretchy="false">ˉ</mo>
+    </munderover>
+    <mi>⊤</mi>
+  </msup>
+  <mo>.</mo>
+</math></div><p><code class="docutils literal notranslate"><span class="pre">localDerivative.solve_scaled</span></code> equilibrates the systems and applies
+MATLAB backslash. <code class="docutils literal notranslate"><span class="pre">invHbar_g</span></code> and <code class="docutils literal notranslate"><span class="pre">invHbar_Abar</span></code> store the two responses,
+respectively. Each region solves only for columns corresponding to
+incident consensus rows.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Region</p></th>
+<th class="head text-right"><p>States</p></th>
+<th class="head text-right"><p>Equalities</p></th>
+<th class="head text-right"><p>Slacks eliminated</p></th>
+<th class="head text-right"><p>Rows in <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>K</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td class="text-right"><p>18</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-right"><p>34</p></td>
+<td class="text-right"><p>29</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td class="text-right"><p>14</p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-right"><p>26</p></td>
+<td class="text-right"><p>22</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="solve-the-shared-system-and-recover-a-step">
+<h2>4. Solve the shared system and recover a step<a class="headerlink" href="#solve-the-shared-system-and-recover-a-step" title="Link to this heading"></a></h2>
+<p>Substituting the regional responses into the consensus equations gives
+the Schur complement system for <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi class="capital-greek">Δ</mi>
+  <mi>λ</mi>
+</math></span>.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>B</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <munderover>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+  <msub>
+    <mi>T</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mi>h</mi>
+  <mo>=</mo>
+  <mi>r</mi>
+  <mo>−</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <munderover>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+  <msub>
+    <mi>v</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mo stretchy="false">(</mo>
+  <mo form="prefix">−</mo>
+  <mi>B</mi>
+  <mo stretchy="false">)</mo>
+  <mi class="capital-greek">Δ</mi>
+  <mi>λ</mi>
+  <mo>=</mo>
+  <mi>h</mi>
+  <mo>.</mo>
+</math></div><p><code class="docutils literal notranslate"><span class="pre">Bbar</span></code> stores <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>B</mi>
+</math></span>. To form <code class="docutils literal notranslate"><span class="pre">hbar</span></code>, the solver subtracts each regional
+projection from the single mismatch vector <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>r</mi>
+</math></span>. The serial solver calls
+<code class="docutils literal notranslate"><span class="pre">dlam</span> <span class="pre">=</span> <span class="pre">localDerivative.solve_scaled(-Bbar,</span> <span class="pre">hbar)</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">recovery_from_dual_condensed</span></code> recovers the regional directions from
+the stored responses.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mrow>
+    <mo>[</mo>
+    <mtable>
+      <mtr>
+        <mtd>
+          <mi class="capital-greek">Δ</mi>
+          <msub>
+            <mi>x</mi>
+            <mi>ℓ</mi>
+          </msub>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mi class="capital-greek">Δ</mi>
+          <msub>
+            <mi>γ</mi>
+            <mi>ℓ</mi>
+          </msub>
+        </mtd>
+      </mtr>
+    </mtable>
+    <mo>]</mo>
+  </mrow>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <msub>
+    <mi>v</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
+  <msub>
+    <mi>T</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mi class="capital-greek">Δ</mi>
+  <mi>λ</mi>
+  <mo>.</mo>
+</math></div><div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi class="capital-greek">Δ</mi>
+  <mi>s</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <msup>
+    <mi>c</mi>
+    <mi>I</mi>
+  </msup>
+  <mo>−</mo>
+  <mi>s</mi>
+  <mo>−</mo>
+  <mi>R</mi>
+  <mi class="capital-greek">Δ</mi>
+  <mi>x</mi>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mi class="capital-greek">Δ</mi>
+  <mi>κ</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <mi>κ</mi>
+  <mo>+</mo>
+  <msup>
+    <mi>S</mi>
+    <mrow>
+      <mo>−</mo>
+      <mn>1</mn>
+    </mrow>
+  </msup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+  <mn>𝟏</mn>
+  <mo>−</mo>
+  <mi>D</mi>
+  <mi class="capital-greek">Δ</mi>
+  <mi>s</mi>
+  <mo stretchy="false">)</mo>
+  <mo>.</mo>
+</math></div><p>A full step satisfies <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>A</mi>
+  <mo stretchy="false">(</mo>
+  <mi>x</mi>
+  <mo>+</mo>
+  <mi class="capital-greek">Δ</mi>
+  <mi>x</mi>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mi>b</mi>
+</math></span> to the accuracy of the linear
+solve. The nonlinear AC equations require reevaluation.</p>
+</section>
+<section id="keep-the-positive-variables-inside-their-bounds">
+<h2>5. Keep the positive variables inside their bounds<a class="headerlink" href="#keep-the-positive-variables-inside-their-bounds" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">fraction2boundary</span></code> limits each step to preserve positivity. The solver
+takes separate minima across regions for the primal fraction (slacks)
+and the dual fraction (inequality multipliers). The primal fraction also
+applies to the state, local equality multipliers and shared multipliers.</p>
+<p>For a primal fraction <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>α</mi>
+    <mi>p</mi>
+  </msub>
+</math></span>, the next center is
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>z</mi>
+    <mo>+</mo>
+  </msup>
+  <mo>=</mo>
+  <mi>x</mi>
+  <mo>+</mo>
+  <msub>
+    <mi>α</mi>
+    <mi>p</mi>
+  </msub>
+  <mi class="capital-greek">Δ</mi>
+  <mi>x</mi>
+</math></span>. Its mismatch is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">(</mo>
+  <mn>1</mn>
+  <mo>−</mo>
+  <msub>
+    <mi>α</mi>
+    <mi>p</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mi>r</mi>
+</math></span>.
+<code class="docutils literal notranslate"><span class="pre">logg.alpha</span></code> records the fractions on entry to the next iteration.
+The following check includes full and damped steps.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">k</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">:(</span><span class="nb">size</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">alpha_p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">logg</span><span class="p">.</span><span class="n">alpha</span><span class="p">(</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">'</span><span class="p">;</span>
+<span class="n">before</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="n">after</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">Y</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="n">err</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">alpha_p</span><span class="p">);</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">err</span><span class="p">(:)))</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">)</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">Y</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">logg</span><span class="p">.</span><span class="n">Z</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">)))</span>
+<span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="w"> </span><span class="k">end</span><span class="p">),</span><span class="w"> </span><span class="n">xopt</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">check_coordination</span></code> in <code class="docutils literal notranslate"><span class="pre">test_baladin.m</span></code> checks the recovered directions
+against the full Newton equations before damping. The
+<a class="reference internal" href="walkthrough.html"><span class="std std-doc">class walkthrough</span></a> identifies the solver breakpoints.</p>
+</section>
+<section id="connection-to-the-paper">
+<h2>Connection to the paper<a class="headerlink" href="#connection-to-the-paper" title="Link to this heading"></a></h2>
+<p>Section III of the <a class="reference internal" href="formulation.html#connection-to-the-paper"><span class="std std-ref">manuscript</span></a>
+presents Algorithm 1. Equations (5) and (11)–(13) define the local
+barrier problems, (14)–(18) the stopping and barrier tests, and (19)–(24)
+the Newton system and Schur complement.</p>
+<p>The serial implementation retains the initial barrier target for the
+first step and selects each target before condensing. Its barrier floor
+is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ϵ</mi>
+  <mo stretchy="false">/</mo>
+  <mn>100</mn>
+</math></span>, compared with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ϵ</mi>
+  <mo stretchy="false">/</mo>
+  <mn>10</mn>
+</math></span> in equation (18). It omits
+parallel communication, the inertia correction of Algorithm 2 and the
+globalization strategy of Algorithm 3. The paper’s parallel timings
+refer to a different configuration.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="formulation.html" class="btn btn-neutral float-left" title="Regional AC optimal power flow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="walkthrough.html" class="btn btn-neutral float-right" title="Step through the nine-bus model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
