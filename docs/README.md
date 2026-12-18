@@ -1,0 +1,52 @@
+# BALADIN.m documentation
+
+Start with the [nine-bus case](index.md). Edit the MATLAB help blocks for
+function syntax and the Markdown pages for the model and examples.
+[MATPOWER's documentation](https://matpower.org/doc/howto/builddocs.html)
+uses the same Sphinx MATLAB domain.
+
+## Build the website
+
+Run from the project root. Only the documentation build requires Python.
+
+```sh
+python3 -m venv .venv-docs
+.venv-docs/bin/python -m pip install -r docs/requirements.txt
+.venv-docs/bin/python -m sphinx -E -n -W -b html -d docs/_build/doctrees docs docs/_build/html
+```
+
+Open `docs/_build/html/index.html` in this checkout. Rebuild after editing
+MATLAB help. [conf.py](conf.py) copies the driver, options and test function
+into `_build/matlab/`. Keep the `% ::` line for formatting MATLAB examples.
+The equations render offline in MathML. The [diagram](figures/case9-partition.svg)
+follows the branch order of `case9`. Keep `docs/_build/` out of Git.
+
+## Follow a solve through the source
+
+[setup_baladin](../src/setup_baladin.m) adds the solver, examples and tests to the MATLAB path.
+[run_distopf](../src/solver/BALADIN/run_distopf.m) loads the case and
+[solver settings](../src/solver/BALADIN/option/baladin_options.m).
+The driver adds the model and auxiliary folders for the duration of the call.
+
+1. [assign_bus_area](../src/app/@MatPowerCasefile/assign_bus_area.m) labels the buses. [split_mpc](../src/app/@splitMPC/split_mpc.m) orders core buses before copies in each region.
+2. [create_distributed_opf](../src/app/@parseDistProblem/create_distributed_opf.m) builds the [regional subproblems](../src/app/@parseDistProblem/create_local_opf_rec.m) and [consensus matrices](../src/app/@parseDistProblem/create_local_consensus_matrix.m). The per-unit state `[U; W; Pg; Qg]` corresponds to $(u_\ell,w_\ell,p_\ell^g,q_\ell^g)$. Costs use MW.
+3. [create_local_derivative_rec](../src/app/create_OPF/rectangular/create_local_derivative_rec.m) provides analytical derivatives. [initialALADIN](../src/solver/BALADIN/@initialALADIN/initialALADIN.m) sets a common cost scale. [build_barrier_functions](../src/solver/BALADIN/@decoupledNLP/build_barrier_functions.m) introduces positive slacks.
+4. [run_distributed_algorithm](../src/solver/BALADIN/run_distributed_algorithm.m) solves the [regional NLPs](../src/solver/BALADIN/@decoupledNLP/solve_nlp_sqp.m) in sequence. [localDerivative](../src/solver/BALADIN/aux_func/localDerivative.m) condenses the coordination system and recovers regional steps.
+5. [check_termination_condition](../src/solver/BALADIN/@coupledQP/check_termination_condition.m) evaluates the barrier and original KKT residuals.
+6. [solution_back_to_mpc](../src/app/@parseDistProblem/solution_back_to_mpc.m) uses the core bus voltages. [calc_branch_flow](../src/app/@parseDistProblem/calc_branch_flow.m) evaluates each branch once. The driver restores the external order and reference angle and verifies feasibility.
+
+See the [formulation](formulation.md), [BALADIN iteration](algorithm.md)
+and [MATLAB walkthrough](walkthrough.md) for the two-region example.
+
+## Partition results
+
+[Convergence by region count](convergence.md) records the results for
+the [packaged CSVs](../src/data/partitions). Use the
+[benchmark examples](benchmarks.md) to repeat the checks in MATLAB.
+
+## GitHub Pages
+
+The website is published from the root of `gh-pages`. The MATLAB workflow
+on `main` runs tests. To update the guide, build the HTML in a fresh output
+directory and commit its contents to `gh-pages`, including `.nojekyll`,
+the CSV downloads and the theme notices. Push `gh-pages` to publish it.

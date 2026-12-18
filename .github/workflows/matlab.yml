@@ -1,0 +1,49 @@
+name: MATLAB
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: BALADIN regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out BALADIN.m
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: baladin
+          persist-credentials: false
+
+      - name: Check out MATPOWER 8.1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: MATPOWER/matpower
+          ref: 1a828c7af590714499284e36ee9c81273388c594 # 8.1
+          path: matpower
+          persist-credentials: false
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@aa8bbc7b76daa63c5d456d1430cbd6cb5b626ab4 # v2.7.0
+        with:
+          release: R2025a
+
+      - name: Compare case9 with MIPS and run the full regression suite
+        uses: matlab-actions/run-command@37b454c384483087929a3d652be474ba585a9659 # v2.4.1
+        with:
+          command: >-
+            addpath(fullfile(pwd, 'matpower'));
+            assert(install_matpower(1, 0, 0));
+            assert(strcmp(mpver, '8.1'));
+            cd('baladin');
+            addpath('src');
+            setup_baladin;
+            test_distopf;
+            test_baladin;

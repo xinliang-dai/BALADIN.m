@@ -1,25 +1,151 @@
-# BALADIN.m
+# BALADIN.m [![Documentation](https://img.shields.io/badge/docs-user%20guide-11665e?logo=readthedocs&logoColor=white)](https://xinliang-dai.github.io/BALADIN.m/) [![Benchmarks by number of regions](https://img.shields.io/badge/benchmarks-by%20region%20count-285785)](#benchmarks-by-number-of-regions)
 
-**We are preparing BALADIN.m for its first public release.** The MATLAB source code, documentation, and numerical examples will be available within one week.
+BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
+with Barrier ALADIN. The regional problems are solved in sequence.
 
-BALADIN.m is a [MATPOWER](https://matpower.org/) extension for solving distributed AC optimal power flow (AC OPF) problems with the Barrier ALADIN algorithm. It divides a power network into regions and coordinates their solutions so that neighboring regions agree on the voltages at shared buses.
+## Quick start
 
-The first release will solve the regional problems sequentially in a single MATLAB session. It will require only MATLAB and MATPOWER.
+MATLAB and MATPOWER are required. [Install MATPOWER](https://matpower.org/about/get-started/)
+before running BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
+
+```matlab
+% Run from the BALADIN.m project root
+addpath('src')
+setup_baladin
+
+% Print every BALADIN iteration
+opt = struct('print_level', 5);
+
+% Solve case9 with the saved two-region partition
+[results, flag] = run_distopf('case9', 2, opt);
+```
+
+```text
+iter          cost     inf_pr     inf_du  log(mu)   alpha_du   alpha_pr max_local
+   1   3.23302E+03    5.1E-02    3.4E+00     -1.0    0.0E+00    0.0E+00         3
+   2   5.52342E+03    8.8E-03    4.1E-01     -1.0    7.2E-01    1.0E+00         1
+   3   5.26995E+03    8.3E-04    3.4E-02     -1.7    1.0E+00    1.0E+00         1
+   4   5.31177E+03    3.5E-17    3.0E-03     -2.5    1.0E+00    1.0E+00         0
+   5   5.31037E+03    6.9E-18    9.0E-04     -3.8    9.8E-01    1.0E+00         0
+   6   5.29911E+03    2.2E-16    7.9E-03     -5.7    6.3E-01    1.0E+00         0
+   7   5.29659E+03    2.1E-17    7.4E-04     -5.7    9.4E-01    9.4E-01         0
+   8   5.29674E+03    6.9E-18    2.6E-03     -5.7    7.3E-01    1.0E+00         0
+   9   5.29672E+03    6.9E-18    2.2E-05     -5.7    1.0E+00    1.0E+00         0
+  10   5.29672E+03    0.0E+00    1.3E-07     -5.7    1.0E+00    1.0E+00         0
+  11   5.29669E+03    0.0E+00    8.4E-05     -8.0    9.9E-01    9.1E-01         0
+  12   5.29669E+03    0.0E+00    6.2E-07     -8.0    1.0E+00    1.0E+00         0
+BALADIN.m | Serial | 2 regions | 2 tie lines
+Converged.  12 iterations, cost 5296.68635982
+Power mismatch 1.07e-07 p.u. | Voltage disagreement 2.22e-16 p.u.
+Serial 1.411E-01 s | Local 1.372E-01 s | Coordinator 3.884E-03 s
+Estimated parallel 8.211E-02 s | Wall time 9.823E-01 s
+```
+
+The [iteration guide](https://xinliang-dai.github.io/BALADIN.m/options.html#read-the-iteration-log)
+explains each column. Timings vary by machine.
+
+## Compare BALADIN with MIPS
+
+[MIPS](https://matpower.org/documentation/dev-manual/introduction.html)
+is MATPOWER’s default AC OPF solver. BALADIN and MIPS both use MATLAB’s
+[backslash operator](https://matpower.org/doc/mips/functions/mplinsolve.html)
+(`\`) as the default linear solver.
+
+```matlab
+test_distopf              % Check case9 with two regions
+test_distopf('case118')   % Compare all saved partitions of case118
+test_distopf('all')       % Reproduce the six examples below
+```
+
+**Obj.** is the generation cost. **Viol.** is the maximum constraint
+violation in p.u. We check convergence and apply the `5E-05` p.u.
+feasibility limit before rounding.
+
+| Case | Regions | BALADIN obj. | BALADIN viol. | MIPS obj. | MIPS viol. |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [case9](src/example/example_case9.m) | 2 | 5.29669E+03 | 1E-07 | 5.29669E+03 | 6E-07 |
+| [case118](src/example/example_case118.m) | 5 | 1.29661E+05 | 8E-06 | 1.29661E+05 | 5E-07 |
+| [case300](src/example/example_case300.m) | 10 | 7.19725E+05 | 7E-07 | 7.19725E+05 | 3E-06 |
+| [case3375wp](src/example/example_case3375wp.m) | 20 | 7.41208E+06 | 2E-07 | 7.41207E+06 | 1E-07 |
+| [case13659pegase](src/example/example_case13659pegase.m) | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 | 8E-05 |
+| [case_ACTIVSg70k](src/example/example_case_ACTIVSg70k.m) | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | – |
+
+MIPS converged on `case13659pegase`, but its violation exceeded the
+feasibility limit. The table shows the objective it returned.
+
+## Benchmarks by number of regions
+
+BALADIN passed **201 of 216 partitions**. MIPS passed **22 of 29 cases**.
+
+**✓** Converged and feasible · **✗** Failed · **–** Outside the partition grid
+
+| Case | MIPS | 2 | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 150 | 200 | 250 | 300–700 |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [case118](src/data/partitions/case118.csv) | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case118zh](src/data/partitions/case118zh.csv) | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case136ma](src/data/partitions/case136ma.csv) | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case141](src/data/partitions/case141.csv) | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case145](src/data/partitions/case145.csv) | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case_ACTIVSg200](src/data/partitions/case_ACTIVSg200.csv) | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case300](src/data/partitions/case300.csv) | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case_ACTIVSg500](src/data/partitions/case_ACTIVSg500.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case1197](src/data/partitions/case1197.csv) | **✗** | **✗** | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case1354pegase](src/data/partitions/case1354pegase.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – |
+| [case1888rte](src/data/partitions/case1888rte.csv) | **✗** | ✓ | **✗** | **✗** | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – |
+| [case_ACTIVSg2000](src/data/partitions/case_ACTIVSg2000.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – |
+| [case2383wp](src/data/partitions/case2383wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – |
+| [case2736sp](src/data/partitions/case2736sp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
+| [case2737sop](src/data/partitions/case2737sop.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
+| [case2746wop](src/data/partitions/case2746wop.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
+| [case2746wp](src/data/partitions/case2746wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
+| [case2869pegase](src/data/partitions/case2869pegase.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
+| [case3012wp](src/data/partitions/case3012wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – |
+| [case3120sp](src/data/partitions/case3120sp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – |
+| [case3375wp](src/data/partitions/case3375wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – |
+| [case6468rte](src/data/partitions/case6468rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
+| [case6470rte](src/data/partitions/case6470rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
+| [case6495rte](src/data/partitions/case6495rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
+| [case6515rte](src/data/partitions/case6515rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
+| [case9241pegase](src/data/partitions/case9241pegase.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **✗** | – | – | – |
+| [case13659pegase](src/data/partitions/case13659pegase.csv) | **✗** | ✓ | ✓ | **✗** | ✓ | ✓ | ✓ | **✗** | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
+| [case_ACTIVSg25k](src/data/partitions/case_ACTIVSg25k.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – |
+| [case_ACTIVSg70k](src/data/partitions/case_ACTIVSg70k.csv) | **✗** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+We used [KaHIP](docs/third-party.md#kahip) to partition all 29 networks.
+Each case links to its preprocessed CSV. Each row gives the region count,
+the number of tie lines and one region label per bus in MATPOWER order.
+
+For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 50.
+
+[Run the benchmarks](docs/benchmarks.md) · [Test conditions and excluded cases](docs/convergence.md#test-conditions)
+
+## Third-party support
+
+BALADIN.m includes the tested partitions. To generate a new partition
+for a MATPOWER case, use the optional [KaHIP interface](docs/third-party.md#kahip).
 
 ## Citation
 
-If you use BALADIN.m in your research, please cite our paper.
-
-Xinliang Dai, Yuning Jiang, Yi Guo, Colin N. Jones, Moritz Diehl, and Veit Hagenmeyer. “[Distributed AC Optimal Power Flow: A Scalable Solution for Large-Scale Problems](https://arxiv.org/abs/2503.24086).” *arXiv:2503.24086*, 2025. [doi:10.48550/arXiv.2503.24086](https://doi.org/10.48550/arXiv.2503.24086).
-
-
+If you use BALADIN.m in your research, please cite our [paper](https://arxiv.org/abs/2503.24086),
+accepted for publication in *IEEE Transactions on Power Systems*.
 
 ```bibtex
 @misc{dai2025distributedacopf,
-  author        = {Dai, Xinliang and Jiang, Yuning and Guo, Yi and Jones, Colin N. and Diehl, Moritz and Hagenmeyer, Veit},
-  title         = {Distributed {AC} Optimal Power Flow: A Scalable Solution for Large-Scale Problems},
-  year          = {2025},
-  doi           = {10.48550/arXiv.2503.24086},
-  url           = {https://arxiv.org/abs/2503.24086}
+  author = {Dai, Xinliang and Jiang, Yuning and Guo, Yi and Jones, Colin N. and Diehl, Moritz and Hagenmeyer, Veit},
+  title  = {Distributed {AC} Optimal Power Flow: A Scalable Solution for Large-Scale Problems},
+  year   = {2025},
+  doi    = {10.48550/arXiv.2503.24086},
+  url    = {https://arxiv.org/abs/2503.24086}
 }
 ```
+
+## License
+
+The [MIT license](LICENSE) covers the original interface, examples, tests
+and documentation. The [BSD 3-Clause license](src/solver/BALADIN/LICENSE)
+covers the original solver in `src/solver/BALADIN/`. Retain the applicable
+[third-party notices](THIRD_PARTY_NOTICES.md) when redistributing the code.
+
+Case files, network data and partition assignments fall outside these
+software licenses. See the [network references](docs/citation.md) and the
+terms in the corresponding MATPOWER case files.

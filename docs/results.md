@@ -1,0 +1,79 @@
+# Read and check a solution
+
+```matlab
+[results, flag] = run_distopf('case9');
+assert(flag, results.baladin.message)
+```
+
+`flag` is true when BALADIN converges and the reconstructed network passes
+the feasibility checks. MATPOWER's `results.success` stores the same value.
+If `flag` is false, inspect the [last iterate](troubleshooting.md).
+
+## Dispatch, voltages and flows
+
+The solution retains the input bus IDs and row order. `results.f` gives
+the total generation cost, including constant terms.
+
+```matlab
+define_constants;
+results.bus(:, [BUS_I VM VA])                  % p.u. and degrees
+results.gen(:, [GEN_BUS PG QG VG])             % MW, MVAr and p.u.
+results.branch(:, [F_BUS T_BUS PF QF PT QT])   % MW and MVAr
+loss_MW = sum(results.branch(:, PF) + results.branch(:, PT))
+printpf(rmfield(results, 'f'))
+```
+
+Both branch flows are positive into the line. Their active components
+sum to the loss. Removing `f` in the call to `printpf` prints only the
+physical tables. BALADIN.m clears previous OPF multipliers and prices
+when reusing a solved case. Zero price columns are placeholders.
+
+## Feasibility
+
+```matlab
+d = results.baladin;
+[d.converged, d.iterations, d.viol]
+d.checks
+```
+
+`d.converged` records the [BALADIN stopping test](algorithm.md).
+It requires $E^0\leq\epsilon$ and $\mu\leq\epsilon$, where `opt.tol` sets $\epsilon$.
+We then evaluate the AC equations and limits on the original network.
+
+| Field under `results.baladin.checks` | Meaning | Unit |
+| --- | --- | --- |
+| `balance_pu` | Largest complex bus injection mismatch | p.u. |
+| `consensus_pu` | Largest voltage difference between a copy and its owner | p.u. |
+| `voltage_pu` | Largest voltage magnitude limit violation | p.u. |
+| `generation_mva` | Larger of the individual active and reactive limit violations | MW or MVAr |
+| `flow_mva` | Largest apparent power excess at either branch end | MVA |
+| `angle_deg` | Largest branch angle limit violation | degrees |
+
+We divide the generator and branch violations by `baseMVA`. The maximum
+of the first five checks gives `d.viol`. It must be at most `5e-5` p.u.
+by default. The angle tolerance is `5e-5` degrees. The cost and all checks
+must be finite.
+
+The [iteration log](options.md) reports the largest real or imaginary
+consensus residual. `consensus_pu` measures the complex voltage difference
+in magnitude.
+
+## Computing times
+
+```matlab
+t = results.baladin.et;
+serial_s = t.local_total + t.global_total;          % results.et
+parallel_est_s = sum(max(t.local, [], 1) + t.global);
+wall_s = t.wall;
+```
+
+Each column of `t.local` contains the regional times for one iteration,
+including condensing and step recovery. `t.global` records the coordination
+time, which is zero at the final evaluation.
+
+`t.parallel_estimate` sums the slowest regional time and the coordination
+time at each iteration. It assumes one worker per region and excludes
+communication, synchronization and startup. All solves run in serial.
+
+`t.loop` measures the iteration loop including logging. `t.wall` measures
+the full solve from case loading through reconstruction and feasibility checks.

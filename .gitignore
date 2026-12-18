@@ -1,0 +1,18 @@
+# MATLAB and desktop files
+*.asv
+*.m~
+.DS_Store
+matlab_crash_dump.*
+~$*.xlsx
+.~lock.*#
+
+# Local builds and benchmark runs
+/.venv-docs/
+/docs/_build/
+__pycache__/
+/outputs/
+/release/
+**/checkpoints/
+
+# Build the optional KaFFPa executable on the target machine.
+/src/app/@KaHIP/kaffpa
