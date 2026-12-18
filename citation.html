@@ -9,7 +9,7 @@
   <title>Citation and licenses &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/citation.html" />
@@ -21,8 +21,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="run_distopf" href="run_distopf.html" />
-    <link rel="prev" title="MATPOWER 8.1 benchmarks" href="benchmarks.html" /> 
+    <link rel="next" title="KaHIP" href="third-party.html" />
+    <link rel="prev" title="Step through the nine-bus model" href="walkthrough.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,25 +47,33 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Citation and licenses</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#baladin-m">BALADIN.m</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#software-and-networks">Software and networks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#licenses">Licenses</a></li>
 </ul>
 </li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul>
@@ -101,7 +109,8 @@
 <h1>Citation and licenses<a class="headerlink" href="#citation-and-licenses" title="Link to this heading"></a></h1>
 <section id="baladin-m">
 <h2>BALADIN.m<a class="headerlink" href="#baladin-m" title="Link to this heading"></a></h2>
-<p>If you use BALADIN.m in your research, please cite our paper.</p>
+<p>Our <a class="reference external" href="https://arxiv.org/abs/2503.24086">paper</a> has been accepted for publication in
+<em>IEEE Transactions on Power Systems</em>.</p>
 <p>Xinliang Dai, Yuning Jiang, Yi Guo, Colin N. Jones, Moritz Diehl and Veit
 Hagenmeyer. <a class="reference external" href="https://arxiv.org/abs/2503.24086">Distributed AC Optimal Power Flow: A Scalable Solution for
 Large-Scale Problems</a>, 2025.
@@ -120,8 +129,7 @@ Large-Scale Problems</a>, 2025.
 <h2>Software and networks<a class="headerlink" href="#software-and-networks" title="Link to this heading"></a></h2>
 <p>We used <a class="reference external" href="https://matpower.org/citing/">MATPOWER 8.1 and MIPS</a> for the
 centralized solutions and <a class="reference external" href="https://github.com/KaHIP/KaHIP">KaFFPa from KaHIP</a>
-for the graph partitions. The <a class="reference internal" href="partitions.html#converged-region-counts"><span class="std std-ref">partition tables</span></a>
-also list cases that use MATPOWER areas or built-in assignments.</p>
+for the <a class="reference internal" href="convergence.html"><span class="std std-doc">partition benchmark</span></a>.</p>
 <p>The original <a class="reference external" href="https://github.com/MATPOWER/matpower/tree/8.1/data">MATPOWER cases</a>
 give the data sources and terms for each network. In MATLAB, use
 <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">case1354pegase</span></code>, for example. The benchmark results use the following
@@ -166,8 +174,8 @@ data and partition assignments fall outside these software licenses.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="benchmarks.html" class="btn btn-neutral float-left" title="MATPOWER 8.1 benchmarks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="run_distopf.html" class="btn btn-neutral float-right" title="run_distopf" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="walkthrough.html" class="btn btn-neutral float-left" title="Step through the nine-bus model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="third-party.html" class="btn btn-neutral float-right" title="KaHIP" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

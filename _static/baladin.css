@@ -21,6 +21,38 @@
 .rst-content .wy-table-responsive table th {
     background: #e8f4f1;
 }
+/* Keep case names visible when scrolling across the region counts. */
+#convergence-by-region-count table:has(.text-center) {
+    width: 100%;
+}
+#convergence-by-region-count table:has(.text-center) tr > :first-child {
+    position: sticky;
+    left: 0;
+    width: 1%;
+    padding: .35rem .45rem;
+    white-space: nowrap;
+    box-shadow: 1px 0 #c0d6d3;
+}
+#convergence-by-region-count table:has(.text-center) td:first-child {
+    background: #f4f8f8;
+}
+#convergence-by-region-count .text-center {
+    text-align: center;
+    min-width: 2rem;
+    padding: .35rem .18rem;
+    white-space: nowrap;
+}
+#convergence-by-region-count td.text-center {
+    color: #12655b;
+}
+#six-ac-opf-examples .text-right {
+    text-align: right;
+    white-space: nowrap;
+}
+#six-ac-opf-examples td.text-right strong,
+#convergence-by-region-count td.text-center strong {
+    color: #a03227;
+}
 .rst-content .wy-table-responsive td:nth-child(2):last-child {
     min-width: 15em;
 }

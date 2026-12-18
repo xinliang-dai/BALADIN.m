@@ -9,7 +9,7 @@
   <title>run_distopf &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/run_distopf.html" />
@@ -22,7 +22,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="baladin_options" href="baladin_options.html" />
-    <link rel="prev" title="Citation and licenses" href="citation.html" /> 
+    <link rel="prev" title="KaHIP" href="third-party.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,20 +47,28 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul class="current">
@@ -119,6 +127,8 @@ Inputs
   opt       Optional struct of settings from baladin_options.
             A count uses the case voltages unless opt.start is
             supplied. Other calls default to a flat start.
+            If opt.max_iter is omitted, allow 200 iterations or
+            500 for more than 1,000 in-service buses.
 
 Outputs
   results   MATPOWER case in external order, with solved bus voltages,
@@ -136,14 +146,14 @@ Outputs
             results.success stores the same value for MATPOWER.
 
 Examples
-  [results, flag] = run_distopf('case118', 10);
+  [results, flag] = run_distopf('case118', 5);
 
   areas = [1 2 1 1 1 1 2 2 2]';
   opt = baladin_options('print_level', 5);
   [results, flag] = run_distopf('case9', areas, opt);
 </pre></div>
 </div>
-<p>See also setup_baladin, demo_baladin, baladin_options, test_baladin, runopf.</p>
+<p>See also setup_baladin, baladin_options, test_distopf, runopf.</p>
 </dd></dl>
 
 </section>
@@ -152,7 +162,7 @@ Examples
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="citation.html" class="btn btn-neutral float-left" title="Citation and licenses" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="third-party.html" class="btn btn-neutral float-left" title="KaHIP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="baladin_options.html" class="btn btn-neutral float-right" title="baladin_options" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

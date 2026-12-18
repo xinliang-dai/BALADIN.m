@@ -6,10 +6,10 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One B-ALADIN iteration &mdash; BALADIN.m</title>
+  <title>One BALADIN iteration &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/algorithm.html" />
@@ -47,29 +47,37 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">One B-ALADIN iteration</a><ul>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">One BALADIN iteration</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#read-the-three-points-in-the-log">Read the three points in the log</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#solve-the-regional-problems">1. Solve the regional problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#solve-the-decoupled-barrier-problems">1. Solve the decoupled barrier problems</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#decide-whether-to-stop-or-lower-the-barrier">2. Decide whether to stop or lower the barrier</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#eliminate-the-local-variables">3. Eliminate the local variables</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#solve-the-shared-system-and-recover-a-step">4. Solve the shared system and recover a step</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#keep-the-positive-variables-inside-their-bounds">5. Keep the positive variables inside their bounds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#apply-the-fraction-to-the-boundary-rule">5. Apply the fraction-to-the-boundary rule</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#connection-to-the-paper">Connection to the paper</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul>
@@ -92,7 +100,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">One B-ALADIN iteration</li>
+      <li class="breadcrumb-item active">One BALADIN iteration</li>
       <li class="wy-breadcrumbs-aside">
       </li>
   </ul>
@@ -101,10 +109,10 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="one-b-aladin-iteration">
-<h1>One B-ALADIN iteration<a class="headerlink" href="#one-b-aladin-iteration" title="Link to this heading"></a></h1>
-<p>Barrier ALADIN (B-ALADIN) alternates between regional optimization and
-coordination. In the <a class="reference internal" href="formulation.html"><span class="std std-doc">nine-bus model</span></a>, the two regions
+  <section class="tex2jax_ignore mathjax_ignore" id="one-baladin-iteration">
+<h1>One BALADIN iteration<a class="headerlink" href="#one-baladin-iteration" title="Link to this heading"></a></h1>
+<p>Barrier ALADIN (BALADIN) alternates between a decoupled step and a
+coordination step. In the <a class="reference internal" href="formulation.html"><span class="std std-doc">nine-bus model</span></a>, the two regions
 have 32 state variables. Regional elimination reduces the coordination
 problem to a Schur complement system for eight multiplier increments,
 one per voltage consensus equation.</p>
@@ -113,8 +121,19 @@ process. <code class="docutils literal notranslate"><span class="pre">AlgOption.
 quadratic programming (SQP) and MATLAB backslash for linear systems.</p>
 <section id="read-the-three-points-in-the-log">
 <h2>Read the three points in the log<a class="headerlink" href="#read-the-three-points-in-the-log" title="Link to this heading"></a></h2>
-<p>Run the example from the project root or start at <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">1</span></code> if the
-example variables are already in the workspace.</p>
+<p>One column <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>k</mi>
+</math></span> records one BALADIN iteration. Several iterations can
+share the same barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>μ</mi>
+    <mi>ν</mi>
+  </msub>
+</math></span>. The paper uses <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ν</mi>
+</math></span> to
+count barrier updates. Run the example from the project root or start
+at <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">1</span></code> if the variables are already in the workspace.</p>
 <div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">run</span><span class="p">(</span><span class="s">'src/example/rectangular/test_9_rec.m'</span><span class="p">)</span>
 <span class="n">k</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
 <span class="n">r</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
@@ -145,13 +164,13 @@ each region, the real and imaginary voltage mismatches at bus 4 are
 approximately −0.0049 and −0.0509 p.u., respectively. The imaginary
 component has the largest absolute mismatch in the network.</p>
 </section>
-<section id="solve-the-regional-problems">
-<h2>1. Solve the regional problems<a class="headerlink" href="#solve-the-regional-problems" title="Link to this heading"></a></h2>
+<section id="solve-the-decoupled-barrier-problems">
+<h2>1. Solve the decoupled barrier problems<a class="headerlink" href="#solve-the-decoupled-barrier-problems" title="Link to this heading"></a></h2>
 <p>Let <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msubsup>
     <mi>c</mi>
     <mi>ℓ</mi>
-    <mi>E</mi>
+    <mi mathvariant="normal">E</mi>
   </msubsup>
   <mo stretchy="false">(</mo>
   <msub>
@@ -165,7 +184,7 @@ component has the largest absolute mismatch in the network.</p>
   <msubsup>
     <mi>c</mi>
     <mi>ℓ</mi>
-    <mi>I</mi>
+    <mi mathvariant="normal">I</mi>
   </msubsup>
   <mo stretchy="false">(</mo>
   <msub>
@@ -180,44 +199,63 @@ equalities and one-sided inequalities. <code class="docutils literal notranslate
 one positive slack per finite inequality bound. Distinct lower and upper
 bounds on <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msubsup>
-    <mi>U</mi>
+    <mi>u</mi>
     <mi>i</mi>
     <mn>2</mn>
   </msubsup>
   <mo>+</mo>
   <msubsup>
-    <mi>W</mi>
+    <mi>w</mi>
     <mi>i</mi>
     <mn>2</mn>
   </msubsup>
 </math></span> thus require two slacks.</p>
-<p>The local problem at center <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+<p>For the decoupled step in (5), let <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
     <mi>z</mi>
     <mi>ℓ</mi>
   </msub>
-</math></span>, shared multiplier <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+</math></span> be the proximal center,
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>λ</mi>
-</math></span> and
-barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+</math></span> the consensus multiplier and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>μ</mi>
-</math></span> is</p>
+</math></span> the barrier parameter.
+We use the scaled regional cost <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <munderover>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">~</mo>
+  </munderover>
+  <mo>=</mo>
+  <msub>
+    <mi>D</mi>
+    <mi>f</mi>
+  </msub>
+  <msub>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> in the
+barrier objective (12).</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-  <munder>
-    <mo movablelimits="true">min</mo>
-    <mrow>
-      <msub>
-        <mi>x</mi>
-        <mi>ℓ</mi>
-      </msub>
-      <mo>,</mo>
-      <msub>
-        <mi>s</mi>
-        <mi>ℓ</mi>
-      </msub>
-    </mrow>
-  </munder>
-  <mspace width="0.2778em"></mspace>
+  <msubsup>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+    <mi>μ</mi>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
   <munderover>
     <mi>f</mi>
     <mi>ℓ</mi>
@@ -235,15 +273,51 @@ barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/
     <mo movablelimits="true">∑</mo>
     <mi>j</mi>
   </munder>
-  <mi>log</mi>
+  <mi>ln</mi>
   <mo>&ApplyFunction;</mo>
+  <msubsup>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+    <mrow>
+      <mo stretchy="false">(</mo>
+      <mi>j</mi>
+      <mo stretchy="false">)</mo>
+    </mrow>
+  </msubsup>
+  <mo>.</mo>
+</math></div><p>Each region solves</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <munder>
+    <mo movablelimits="true">min</mo>
+    <mrow>
+      <msub>
+        <mi>x</mi>
+        <mi>ℓ</mi>
+      </msub>
+      <mo>,</mo>
+      <msub>
+        <mi>s</mi>
+        <mi>ℓ</mi>
+      </msub>
+    </mrow>
+  </munder>
+  <mspace width="0.2778em"></mspace>
+  <msubsup>
+    <mi>f</mi>
+    <mi>ℓ</mi>
+    <mi>μ</mi>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
   <msub>
     <mi>s</mi>
-    <mrow>
-      <mi>ℓ</mi>
-      <mi>j</mi>
-    </mrow>
+    <mi>ℓ</mi>
   </msub>
+  <mo stretchy="false">)</mo>
   <mo>+</mo>
   <msup>
     <mi>λ</mi>
@@ -295,7 +369,7 @@ barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/
   <msubsup>
     <mi>c</mi>
     <mi>ℓ</mi>
-    <mi>E</mi>
+    <mi mathvariant="normal">E</mi>
   </msubsup>
   <mo stretchy="false">(</mo>
   <msub>
@@ -310,7 +384,7 @@ barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/
   <msubsup>
     <mi>c</mi>
     <mi>ℓ</mi>
-    <mi>I</mi>
+    <mi mathvariant="normal">I</mi>
   </msubsup>
   <mo stretchy="false">(</mo>
   <msub>
@@ -334,36 +408,14 @@ barrier parameter <span class="math notranslate"><math xmlns="http://www.w3.org/
   <mo>&gt;</mo>
   <mn>0</mn>
   <mo>.</mo>
-</math></div><p>Strict positivity applies only to the slacks. Each component of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>x</mi>
-    <mi>ℓ</mi>
-  </msub>
-</math></span>
-has its own bounds. <code class="docutils literal notranslate"><span class="pre">initialALADIN</span></code> sets a common cost scale <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+</math></div><p><code class="docutils literal notranslate"><span class="pre">initialALADIN</span></code> sets the same <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
     <mi>D</mi>
     <mi>f</mi>
   </msub>
-</math></span> such
-that <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <munderover>
-    <mi>f</mi>
-    <mi>ℓ</mi>
-    <mo stretchy="false">~</mo>
-  </munderover>
-  <mo>=</mo>
-  <msub>
-    <mi>D</mi>
-    <mi>f</mi>
-  </msub>
-  <msub>
-    <mi>f</mi>
-    <mi>ℓ</mi>
-  </msub>
-</math></span>. Each nonlinear row and its bounds share
-a row-specific scale. The threshold <code class="docutils literal notranslate"><span class="pre">gmax</span></code> controls both scales. Reported
-costs retain their original units.</p>
+</math></span> for all regions. Each nonlinear row
+and its bounds share a row-specific scale. The threshold <code class="docutils literal notranslate"><span class="pre">gmax</span></code> controls
+both scales. Reported costs retain their original units.</p>
 <p>The diagonal entries of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
     <mi class="capital-greek">Σ</mi>
@@ -385,40 +437,72 @@ Coordination can therefore proceed with <code class="docutils literal notranslat
 </section>
 <section id="decide-whether-to-stop-or-lower-the-barrier">
 <h2>2. Decide whether to stop or lower the barrier<a class="headerlink" href="#decide-whether-to-stop-or-lower-the-barrier" title="Link to this heading"></a></h2>
-<p>We omit the region index for local quantities.</p>
+<p>The scaled Karush–Kuhn–Tucker (KKT) residuals in (14)–(15) combine
+regional optimality and voltage consensus.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Quantity</p></th>
-<th class="head"><p>MATLAB name</p></th>
+<tr class="row-odd"><th class="head"><p>Paper</p></th>
+<th class="head"><p>MATLAB</p></th>
 <th class="head"><p>Meaning</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>s</mi>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>,</mo>
-  <mi>κ</mi>
+  <msub>
+    <mi>κ</mi>
+    <mi>ℓ</mi>
+  </msub>
 </math></span></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">si</span></code>, <code class="docutils literal notranslate"><span class="pre">lam_iq</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">si{i}</span></code>, <code class="docutils literal notranslate"><span class="pre">lam_iq{i}</span></code></p></td>
 <td><p>Positive slacks and inequality multipliers</p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>γ</mi>
+  <msub>
+    <mi>γ</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>,</mo>
   <mi>λ</mi>
 </math></span></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">lam_eq</span></code>, <code class="docutils literal notranslate"><span class="pre">lam_cons</span></code></p></td>
-<td><p>Local equality and shared voltage multipliers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lam_eq{i}</span></code>, <code class="docutils literal notranslate"><span class="pre">lam_cons</span></code></p></td>
+<td><p>Local equality and consensus multipliers</p></td>
 </tr>
 <tr class="row-even"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>R</mi>
+  <msub>
+    <mi>R</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>,</mo>
-  <mi>J</mi>
+  <msub>
+    <mi>J</mi>
+    <mi>ℓ</mi>
+  </msub>
 </math></span></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sens.Ji</span></code>, <code class="docutils literal notranslate"><span class="pre">sens.Je</span></code></p></td>
-<td><p>Row Jacobians of the one-sided inequalities and equalities</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sens_local(i).Ji</span></code>, <code class="docutils literal notranslate"><span class="pre">sens_local(i).Je</span></code></p></td>
+<td><p>Inequality and equality Jacobians</p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>E</mi>
+    <mi>ℓ</mi>
+    <mi>μ</mi>
+  </msubsup>
+  <mo>,</mo>
+  <msubsup>
+    <mi>E</mi>
+    <mi>ℓ</mi>
+    <mn>0</mn>
+  </msubsup>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sens_local(i).error</span></code>, <code class="docutils literal notranslate"><span class="pre">sens_local(i).error_0</span></code></p></td>
+<td><p>Regional KKT residuals</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>r</mi>
   <mo>=</mo>
   <munder>
@@ -437,59 +521,130 @@ Coordination can therefore proceed with <code class="docutils literal notranslat
   <mi>b</mi>
 </math></span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">consensus_res</span></code></p></td>
-<td><p>Signed mismatch of owners and copies</p></td>
+<td><p>Signed consensus mismatch</p></td>
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">check_termination_condition</span></code> evaluates two Karush–Kuhn–Tucker (KKT)
-residuals at the same local solutions. Both include consensus, local
-feasibility and scaled stationarity without the proximal penalty.
-Only the complementarity target differs.</p>
+<p><code class="docutils literal notranslate"><span class="pre">solve_nlp_sqp</span></code> takes the maximum of the stationarity, local feasibility
+and complementarity residuals. It excludes the proximal term from
+stationarity and divides by <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+    <mi>d</mi>
+  </msubsup>
+</math></span> (<code class="docutils literal notranslate"><span class="pre">sd</span></code>). The serial solver uses
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+    <mi>c</mi>
+  </msubsup>
+  <mo>=</mo>
+  <mn>1</mn>
+</math></span> for complementarity.
+The complementarity targets are <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>μ</mi>
+</math></span> for <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>E</mi>
+    <mi>ℓ</mi>
+    <mi>μ</mi>
+  </msubsup>
+</math></span> and zero for <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>E</mi>
+    <mi>ℓ</mi>
+    <mn>0</mn>
+  </msubsup>
+</math></span>.
+<code class="docutils literal notranslate"><span class="pre">check_termination_condition</span></code> combines them with the consensus mismatch.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msup>
+    <mi>E</mi>
+    <mi>μ</mi>
+  </msup>
+  <mo>=</mo>
+  <mo>max</mo>
+  <mrow>
+    <mo>{</mo>
+    <munder>
+      <mo movablelimits="true">max</mo>
+      <mrow>
+        <mi>ℓ</mi>
+        <mo>∈</mo>
+        <mi>ℛ</mi>
+      </mrow>
+    </munder>
+    <msubsup>
+      <mi>E</mi>
+      <mi>ℓ</mi>
+      <mi>μ</mi>
+    </msubsup>
+    <mo>,</mo>
+    <mspace width="0.2778em"></mspace>
+    <mo>‖</mo>
+    <mi>r</mi>
+    <msub>
+      <mo>‖</mo>
+      <mi>∞</mi>
+    </msub>
+    <mo>}</mo>
+  </mrow>
+  <mo>.</mo>
+</math></div><p>Setting the target to zero at the same point gives <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>E</mi>
+    <mn>0</mn>
+  </msup>
+</math></span>.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Log field</p></th>
-<th class="head"><p>Complementarity residual</p></th>
-<th class="head"><p>Decision</p></th>
+<th class="head"><p>Serial decision</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">barrier_kkt</span></code></p></td>
-<td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mo stretchy="false">|</mo>
-  <mi>s</mi>
-  <mo>⊙</mo>
-  <mi>κ</mi>
-  <mo>−</mo>
-  <mi>μ</mi>
-  <mn>𝟏</mn>
-  <msub>
-    <mo stretchy="false">|</mo>
-    <mi>∞</mi>
-  </msub>
-</math></span></p></td>
 <td><p>Reduce the barrier for <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>k</mi>
   <mo>&gt;</mo>
   <mn>1</mn>
-</math></span> if the combined residual is at most <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mn>10</mn>
+</math></span> if <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>E</mi>
+    <mi>μ</mi>
+  </msup>
+  <mo>≤</mo>
+  <msup>
+    <mi>η</mi>
+    <mo>−</mo>
+  </msup>
   <mi>μ</mi>
+</math></span>, with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>η</mi>
+    <mo>−</mo>
+  </msup>
+  <mo>=</mo>
+  <mn>10</mn>
 </math></span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kkt</span></code></p></td>
-<td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mo stretchy="false">|</mo>
-  <mi>s</mi>
-  <mo>⊙</mo>
-  <mi>κ</mi>
-  <msub>
-    <mo stretchy="false">|</mo>
-    <mi>∞</mi>
-  </msub>
-</math></span></p></td>
-<td><p>Stop when the combined residual and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+<td><p>Stop when <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>E</mi>
+    <mn>0</mn>
+  </msup>
+  <mo>≤</mo>
+  <mi>ϵ</mi>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>μ</mi>
-</math></span> are both at most <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p></td>
+  <mo>≤</mo>
+  <mi>ϵ</mi>
+</math></span>, with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ϵ</mi>
+</math></span> given by <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -497,9 +652,7 @@ Only the complementarity target differs.</p>
 point without further coordination. <code class="docutils literal notranslate"><span class="pre">run_distopf</span></code> also checks
 <a class="reference internal" href="results.html"><span class="std std-doc">physical feasibility</span></a> before reporting success.</p>
 <p>The first coordination step retains the initial target. When the barrier
-reduction test holds, the new target for tolerance <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>ϵ</mi>
-</math></span> (<code class="docutils literal notranslate"><span class="pre">tol</span></code>) is</p>
+reduction test holds, the serial solver sets the next target to</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <msub>
     <mi>μ</mi>
@@ -543,39 +696,50 @@ reduction test holds, the new target for tolerance <span class="math notranslate
 </section>
 <section id="eliminate-the-local-variables">
 <h2>3. Eliminate the local variables<a class="headerlink" href="#eliminate-the-local-variables" title="Link to this heading"></a></h2>
-<p>The regional Newton system combines stationarity, primal feasibility
-and complementarity. For the scaled model, the stationarity residual
-<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+<p>Let <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
-    <mi>L</mi>
-    <mi>x</mi>
+    <mi>ℒ</mi>
+    <mi>ℓ</mi>
   </msub>
-</math></span> and Lagrangian Hessian <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>H</mi>
-</math></span> before slack elimination are</p>
+</math></span> denote the local Lagrangian of the scaled problem,
+excluding the consensus and proximal terms. Its stationarity residual
+including the consensus multiplier is</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <msub>
     <mi>L</mi>
-    <mi>x</mi>
+    <mrow>
+      <mi>x</mi>
+      <mo>,</mo>
+      <mi>ℓ</mi>
+    </mrow>
   </msub>
   <mo>=</mo>
   <mi>∇</mi>
-  <mover accent="true">
+  <munderover>
     <mi>f</mi>
+    <mi>ℓ</mi>
     <mo stretchy="false">~</mo>
-  </mover>
+  </munderover>
   <mo>+</mo>
-  <msup>
+  <msubsup>
     <mi>R</mi>
+    <mi>ℓ</mi>
     <mi>⊤</mi>
-  </msup>
-  <mi>κ</mi>
+  </msubsup>
+  <msub>
+    <mi>κ</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>+</mo>
-  <msup>
+  <msubsup>
     <mi>J</mi>
+    <mi>ℓ</mi>
     <mi>⊤</mi>
-  </msup>
-  <mi>γ</mi>
+  </msubsup>
+  <msub>
+    <mi>γ</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>+</mo>
   <msubsup>
     <mi>A</mi>
@@ -583,79 +747,175 @@ and complementarity. For the scaled model, the stationarity residual
     <mi>⊤</mi>
   </msubsup>
   <mi>λ</mi>
-  <mo>,</mo>
-  <mspace width="2em"></mspace>
-  <mi>H</mi>
-  <mo>=</mo>
-  <mfrac>
-    <mrow>
-      <mi>∂</mi>
-      <msub>
-        <mi>L</mi>
-        <mi>x</mi>
-      </msub>
-    </mrow>
-    <mrow>
-      <mi>∂</mi>
-      <mi>x</mi>
-    </mrow>
-  </mfrac>
   <mo>.</mo>
-</math></div><p>With <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>S</mi>
-  <mo>=</mo>
-  <mi mathvariant="normal">diag</mi>
-  <mo>&ApplyFunction;</mo>
-  <mo stretchy="false">(</mo>
-  <mi>s</mi>
-  <mo stretchy="false">)</mo>
-</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>D</mi>
-  <mo>=</mo>
-  <mi mathvariant="normal">diag</mi>
-  <mo>&ApplyFunction;</mo>
-  <mo stretchy="false">(</mo>
-  <mi>κ</mi>
-  <mo stretchy="false">)</mo>
-</math></span>,
-eliminating the slack and inequality multiplier directions gives</p>
-<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+</math></div><p>Set <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
-    <mi>K</mi>
+    <mi>𝒮</mi>
     <mi>ℓ</mi>
   </msub>
+  <mo>=</mo>
+  <mi mathvariant="normal">diag</mi>
+  <mo>&ApplyFunction;</mo>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+</math></span> and
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>𝒦</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <mi mathvariant="normal">diag</mi>
+  <mo>&ApplyFunction;</mo>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>κ</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+</math></span>. Eliminating
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi class="capital-greek">Δ</mi>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi class="capital-greek">Δ</mi>
+  <msub>
+    <mi>κ</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> from the Newton system gives
+the local blocks in (20). We use the updated target <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+</math></span>.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>H</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <msubsup>
+    <mi>∇</mi>
+    <mrow>
+      <mi>x</mi>
+      <mi>x</mi>
+    </mrow>
+    <mn>2</mn>
+  </msubsup>
+  <msub>
+    <mi>ℒ</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>+</mo>
+  <msubsup>
+    <mi>R</mi>
+    <mi>ℓ</mi>
+    <mi>⊤</mi>
+  </msubsup>
+  <msubsup>
+    <mi>𝒮</mi>
+    <mi>ℓ</mi>
+    <mrow>
+      <mo>−</mo>
+      <mn>1</mn>
+    </mrow>
+  </msubsup>
+  <msub>
+    <mi>𝒦</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>R</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msub>
+    <mi>g</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <msub>
+    <mi>L</mi>
+    <mrow>
+      <mi>x</mi>
+      <mo>,</mo>
+      <mi>ℓ</mi>
+    </mrow>
+  </msub>
+  <mo>+</mo>
+  <msubsup>
+    <mi>R</mi>
+    <mi>ℓ</mi>
+    <mi>⊤</mi>
+  </msubsup>
+  <msubsup>
+    <mi>𝒮</mi>
+    <mi>ℓ</mi>
+    <mrow>
+      <mo>−</mo>
+      <mn>1</mn>
+    </mrow>
+  </msubsup>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>𝒦</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msubsup>
+    <mi>c</mi>
+    <mi>ℓ</mi>
+    <mi mathvariant="normal">I</mi>
+  </msubsup>
+  <mo>+</mo>
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+  <mn>𝟏</mn>
+  <mo stretchy="false">)</mo>
+  <mo>.</mo>
+</math></div><p>The local primal-dual system in (22)–(23) uses</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <munderover>
+    <mi>H</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
   <mo>=</mo>
   <mrow>
     <mo>[</mo>
     <mtable>
       <mtr>
         <mtd>
-          <mi>H</mi>
-          <mo>+</mo>
-          <msup>
-            <mi>R</mi>
-            <mi>⊤</mi>
-          </msup>
-          <msup>
-            <mi>S</mi>
-            <mrow>
-              <mo>−</mo>
-              <mn>1</mn>
-            </mrow>
-          </msup>
-          <mi>D</mi>
-          <mi>R</mi>
+          <msub>
+            <mi>H</mi>
+            <mi>ℓ</mi>
+          </msub>
         </mtd>
         <mtd>
-          <msup>
+          <msubsup>
             <mi>J</mi>
+            <mi>ℓ</mi>
             <mi>⊤</mi>
-          </msup>
+          </msubsup>
         </mtd>
       </mtr>
       <mtr>
         <mtd>
-          <mi>J</mi>
+          <msub>
+            <mi>J</mi>
+            <mi>ℓ</mi>
+          </msub>
         </mtd>
         <mtd>
           <mn>0</mn>
@@ -666,10 +926,11 @@ eliminating the slack and inequality multiplier directions gives</p>
   </mrow>
   <mo>,</mo>
   <mspace width="2em"></mspace>
-  <msub>
-    <mi>q</mi>
+  <munderover>
+    <mi>g</mi>
     <mi>ℓ</mi>
-  </msub>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
   <mo>=</mo>
   <mrow>
     <mo>[</mo>
@@ -677,66 +938,25 @@ eliminating the slack and inequality multiplier directions gives</p>
       <mtr>
         <mtd>
           <msub>
-            <mi>L</mi>
-            <mi>x</mi>
+            <mi>g</mi>
+            <mi>ℓ</mi>
           </msub>
-          <mo>+</mo>
-          <msup>
-            <mi>R</mi>
-            <mi>⊤</mi>
-          </msup>
-          <msup>
-            <mi>S</mi>
-            <mrow>
-              <mo>−</mo>
-              <mn>1</mn>
-            </mrow>
-          </msup>
-          <mo stretchy="false">(</mo>
-          <mi>D</mi>
-          <msup>
-            <mi>c</mi>
-            <mi>I</mi>
-          </msup>
-          <mo>+</mo>
-          <msub>
-            <mi>μ</mi>
-            <mo>+</mo>
-          </msub>
-          <mn>𝟏</mn>
-          <mo stretchy="false">)</mo>
         </mtd>
       </mtr>
       <mtr>
         <mtd>
-          <msup>
+          <msubsup>
             <mi>c</mi>
-            <mi>E</mi>
-          </msup>
+            <mi>ℓ</mi>
+            <mi mathvariant="normal">E</mi>
+          </msubsup>
         </mtd>
       </mtr>
     </mtable>
     <mo>]</mo>
   </mrow>
-  <mo>.</mo>
-</math></div><p>Solving with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>S</mi>
-</math></span> amounts to componentwise division by the slacks.
-<code class="docutils literal notranslate"><span class="pre">condensing_derivatives</span></code> excludes the local SQP penalty and uses the
-updated target <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>μ</mi>
-    <mo>+</mo>
-  </msub>
-</math></span>. <code class="docutils literal notranslate"><span class="pre">Hbar</span></code> stores <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>K</mi>
-    <mi>ℓ</mi>
-  </msub>
-</math></span> and <code class="docutils literal notranslate"><span class="pre">gx</span></code> includes the
-updated target contribution.</p>
-<p>Appending zero columns for the local equality multipliers gives
-<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
   <munderover>
     <mi>A</mi>
     <mi>ℓ</mi>
@@ -751,86 +971,51 @@ updated target contribution.</p>
   <mspace width="0.25em"></mspace>
   <mn>0</mn>
   <mo stretchy="false">]</mo>
-</math></span>. The local Newton equation is</p>
-<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-  <msub>
-    <mi>K</mi>
-    <mi>ℓ</mi>
-  </msub>
-  <mrow>
-    <mo>[</mo>
-    <mtable>
-      <mtr>
-        <mtd>
-          <mi class="capital-greek">Δ</mi>
-          <msub>
-            <mi>x</mi>
-            <mi>ℓ</mi>
-          </msub>
-        </mtd>
-      </mtr>
-      <mtr>
-        <mtd>
-          <mi class="capital-greek">Δ</mi>
-          <msub>
-            <mi>γ</mi>
-            <mi>ℓ</mi>
-          </msub>
-        </mtd>
-      </mtr>
-    </mtable>
-    <mo>]</mo>
-  </mrow>
-  <mo>=</mo>
-  <mo form="prefix">−</mo>
-  <msub>
-    <mi>q</mi>
-    <mi>ℓ</mi>
-  </msub>
-  <mo>−</mo>
-  <msup>
-    <munderover>
-      <mi>A</mi>
-      <mi>ℓ</mi>
-      <mo stretchy="false">ˉ</mo>
-    </munderover>
-    <mi>⊤</mi>
-  </msup>
-  <mi class="capital-greek">Δ</mi>
-  <mi>λ</mi>
   <mo>.</mo>
-</math></div><p>A single solve with multiple right-hand sides gives the response
+</math></div><p>In <code class="docutils literal notranslate"><span class="pre">condensing_derivatives</span></code>, <code class="docutils literal notranslate"><span class="pre">Hbar</span></code> is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <munderover>
+    <mi>H</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+</math></span> and <code class="docutils literal notranslate"><span class="pre">gx</span></code> is
 <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>v</mi>
+  <munderover>
+    <mi>g</mi>
     <mi>ℓ</mi>
-  </msub>
-</math></span> to the local residual and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+</math></span> after including the target <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
-    <mi>T</mi>
-    <mi>ℓ</mi>
+    <mi>μ</mi>
+    <mo>+</mo>
   </msub>
-</math></span> to the shared multiplier.</p>
+</math></span>.
+A single solve with multiple right-hand sides gives
+the two responses needed for coordination and recovery.</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-  <msub>
-    <mi>K</mi>
+  <munderover>
+    <mi>H</mi>
     <mi>ℓ</mi>
-  </msub>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
   <msub>
     <mi>v</mi>
     <mi>ℓ</mi>
   </msub>
   <mo>=</mo>
-  <msub>
-    <mi>q</mi>
+  <munderover>
+    <mi>g</mi>
     <mi>ℓ</mi>
-  </msub>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
   <mo>,</mo>
   <mspace width="2em"></mspace>
-  <msub>
-    <mi>K</mi>
+  <munderover>
+    <mi>H</mi>
     <mi>ℓ</mi>
-  </msub>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
   <msub>
     <mi>T</mi>
     <mi>ℓ</mi>
@@ -856,10 +1041,11 @@ incident consensus rows.</p>
 <th class="head text-right"><p>Equalities</p></th>
 <th class="head text-right"><p>Slacks eliminated</p></th>
 <th class="head text-right"><p>Rows in <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>K</mi>
+  <munderover>
+    <mi>H</mi>
     <mi>ℓ</mi>
-  </msub>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
 </math></span></p></th>
 </tr>
 </thead>
@@ -881,19 +1067,25 @@ incident consensus rows.</p>
 </section>
 <section id="solve-the-shared-system-and-recover-a-step">
 <h2>4. Solve the shared system and recover a step<a class="headerlink" href="#solve-the-shared-system-and-recover-a-step" title="Link to this heading"></a></h2>
-<p>Substituting the regional responses into the consensus equations gives
-the Schur complement system for <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi class="capital-greek">Δ</mi>
-  <mi>λ</mi>
-</math></span>.</p>
+<p>Each region forms the dual Hessian <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>W</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> and dual gradient <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>h</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>
+in (6). The coordinator solves (7) for the consensus multiplier step.</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-  <mi>B</mi>
+  <msub>
+    <mi>W</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>=</mo>
   <mo form="prefix">−</mo>
-  <munder>
-    <mo movablelimits="true">∑</mo>
-    <mi>ℓ</mi>
-  </munder>
   <munderover>
     <mi>A</mi>
     <mi>ℓ</mi>
@@ -905,14 +1097,20 @@ the Schur complement system for <span class="math notranslate"><math xmlns="http
   </msub>
   <mo>,</mo>
   <mspace width="2em"></mspace>
-  <mi>h</mi>
-  <mo>=</mo>
-  <mi>r</mi>
-  <mo>−</mo>
-  <munder>
-    <mo movablelimits="true">∑</mo>
+  <msub>
+    <mi>h</mi>
     <mi>ℓ</mi>
-  </munder>
+  </msub>
+  <mo>=</mo>
+  <msub>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
   <munderover>
     <mi>A</mi>
     <mi>ℓ</mi>
@@ -922,27 +1120,103 @@ the Schur complement system for <span class="math notranslate"><math xmlns="http
     <mi>v</mi>
     <mi>ℓ</mi>
   </msub>
+  <mo>.</mo>
+</math></div><div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>W</mi>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mrow>
+      <mi>ℓ</mi>
+      <mo>∈</mo>
+      <mi>ℛ</mi>
+    </mrow>
+  </munder>
+  <msub>
+    <mi>W</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>,</mo>
   <mspace width="2em"></mspace>
-  <mo stretchy="false">(</mo>
-  <mo form="prefix">−</mo>
-  <mi>B</mi>
-  <mo stretchy="false">)</mo>
+  <mi>h</mi>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mrow>
+      <mi>ℓ</mi>
+      <mo>∈</mo>
+      <mi>ℛ</mi>
+    </mrow>
+  </munder>
+  <msub>
+    <mi>h</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>−</mo>
+  <mi>b</mi>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <mi>W</mi>
   <mi class="capital-greek">Δ</mi>
   <mi>λ</mi>
   <mo>=</mo>
+  <mo form="prefix">−</mo>
   <mi>h</mi>
   <mo>.</mo>
-</math></div><p><code class="docutils literal notranslate"><span class="pre">Bbar</span></code> stores <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>B</mi>
-</math></span>. To form <code class="docutils literal notranslate"><span class="pre">hbar</span></code>, the solver subtracts each regional
-projection from the single mismatch vector <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>r</mi>
-</math></span>. The serial solver calls
-<code class="docutils literal notranslate"><span class="pre">dlam</span> <span class="pre">=</span> <span class="pre">localDerivative.solve_scaled(-Bbar,</span> <span class="pre">hbar)</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">recovery_from_dual_condensed</span></code> recovers the regional directions from
-the stored responses.</p>
+</math></div><p><code class="docutils literal notranslate"><span class="pre">sens(i).Bbar</span></code> stores <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>W</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>. The term <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> already enters
+<code class="docutils literal notranslate"><span class="pre">consensus_res</span></code>, so <code class="docutils literal notranslate"><span class="pre">sens(i).hbar</span></code> contains only <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>−</mo>
+  <munderover>
+    <mi>A</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+  <msub>
+    <mi>v</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span>.
+The assembled <code class="docutils literal notranslate"><span class="pre">Bbar</span></code> and <code class="docutils literal notranslate"><span class="pre">hbar</span></code> are <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>W</mi>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>h</mi>
+</math></span>. Thus
+<code class="docutils literal notranslate"><span class="pre">dlam</span> <span class="pre">=</span> <span class="pre">localDerivative.solve_scaled(-Bbar,</span> <span class="pre">hbar)</span></code> solves the same system.</p>
+<p>For recovery, <code class="docutils literal notranslate"><span class="pre">recovery_from_dual_condensed</span></code> uses the local block row
+of (22). The response <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>v</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> already includes the solve with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <munderover>
+    <mi>H</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+</math></span>.</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi class="capital-greek">Δ</mi>
+  <munderover>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+    <mo stretchy="false">ˉ</mo>
+  </munderover>
+  <mo>=</mo>
   <mrow>
     <mo>[</mo>
     <mtable>
@@ -983,34 +1257,54 @@ the stored responses.</p>
   <mo>.</mo>
 </math></div><div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <mi class="capital-greek">Δ</mi>
-  <mi>s</mi>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>=</mo>
   <mo form="prefix">−</mo>
-  <msup>
+  <msubsup>
     <mi>c</mi>
-    <mi>I</mi>
-  </msup>
+    <mi>ℓ</mi>
+    <mi mathvariant="normal">I</mi>
+  </msubsup>
   <mo>−</mo>
-  <mi>s</mi>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>−</mo>
-  <mi>R</mi>
+  <msub>
+    <mi>R</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mi class="capital-greek">Δ</mi>
-  <mi>x</mi>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>,</mo>
   <mspace width="2em"></mspace>
   <mi class="capital-greek">Δ</mi>
-  <mi>κ</mi>
+  <msub>
+    <mi>κ</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>=</mo>
   <mo form="prefix">−</mo>
-  <mi>κ</mi>
+  <msub>
+    <mi>κ</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo>+</mo>
-  <msup>
-    <mi>S</mi>
+  <msubsup>
+    <mi>𝒮</mi>
+    <mi>ℓ</mi>
     <mrow>
       <mo>−</mo>
       <mn>1</mn>
     </mrow>
-  </msup>
+  </msubsup>
   <mo stretchy="false">(</mo>
   <msub>
     <mi>μ</mi>
@@ -1018,9 +1312,15 @@ the stored responses.</p>
   </msub>
   <mn>𝟏</mn>
   <mo>−</mo>
-  <mi>D</mi>
+  <msub>
+    <mi>𝒦</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mi class="capital-greek">Δ</mi>
-  <mi>s</mi>
+  <msub>
+    <mi>s</mi>
+    <mi>ℓ</mi>
+  </msub>
   <mo stretchy="false">)</mo>
   <mo>.</mo>
 </math></div><p>A full step satisfies <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1036,19 +1336,78 @@ the stored responses.</p>
 </math></span> to the accuracy of the linear
 solve. The nonlinear AC equations require reevaluation.</p>
 </section>
-<section id="keep-the-positive-variables-inside-their-bounds">
-<h2>5. Keep the positive variables inside their bounds<a class="headerlink" href="#keep-the-positive-variables-inside-their-bounds" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">fraction2boundary</span></code> limits each step to preserve positivity. The solver
-takes separate minima across regions for the primal fraction (slacks)
-and the dual fraction (inequality multipliers). The primal fraction also
-applies to the state, local equality multipliers and shared multipliers.</p>
-<p>For a primal fraction <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>α</mi>
-    <mi>p</mi>
-  </msub>
-</math></span>, the next center is
+<section id="apply-the-fraction-to-the-boundary-rule">
+<h2>5. Apply the fraction-to-the-boundary rule<a class="headerlink" href="#apply-the-fraction-to-the-boundary-rule" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">fraction2boundary</span></code> computes the local fractions in (9) with
 <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>τ</mi>
+  <mo>=</mo>
+  <mo>max</mo>
+  <mo stretchy="false">(</mo>
+  <mn>0.995,1</mn>
+  <mo>−</mo>
+  <msub>
+    <mi>μ</mi>
+    <mo>+</mo>
+  </msub>
+  <mo stretchy="false">)</mo>
+</math></span>. The serial solver takes the minimum
+over all regions for each fraction.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">min</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <msubsup>
+    <mi>β</mi>
+    <mi>ℓ</mi>
+    <mi mathvariant="normal">p</mi>
+  </msubsup>
+  <mo>,</mo>
+  <mspace width="2em"></mspace>
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">d</mi>
+  </msup>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">min</mo>
+    <mi>ℓ</mi>
+  </munder>
+  <msubsup>
+    <mi>β</mi>
+    <mi>ℓ</mi>
+    <mi mathvariant="normal">d</mi>
+  </msubsup>
+  <mo>.</mo>
+</math></div><p><code class="docutils literal notranslate"><span class="pre">alphap</span></code> (<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
+</math></span>) scales the steps in <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>x</mi>
+  <mo>,</mo>
+  <mi>s</mi>
+  <mo>,</mo>
+  <mi>γ</mi>
+  <mo>,</mo>
+  <mi>λ</mi>
+</math></span>.
+<code class="docutils literal notranslate"><span class="pre">alphad</span></code> (<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">d</mi>
+  </msup>
+</math></span>) scales the step in <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>κ</mi>
+</math></span>.
+The new center is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msup>
     <mi>z</mi>
     <mo>+</mo>
@@ -1056,30 +1415,44 @@ applies to the state, local equality multipliers and shared multipliers.</p>
   <mo>=</mo>
   <mi>x</mi>
   <mo>+</mo>
-  <msub>
-    <mi>α</mi>
-    <mi>p</mi>
-  </msub>
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
   <mi class="capital-greek">Δ</mi>
   <mi>x</mi>
-</math></span>. Its mismatch is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+</math></span>, with consensus
+mismatch <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mo stretchy="false">(</mo>
   <mn>1</mn>
   <mo>−</mo>
-  <msub>
-    <mi>α</mi>
-    <mi>p</mi>
-  </msub>
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
   <mo stretchy="false">)</mo>
   <mi>r</mi>
 </math></span>.
-<code class="docutils literal notranslate"><span class="pre">logg.alpha</span></code> records the fractions on entry to the next iteration.
-The following check includes full and damped steps.</p>
+<code class="docutils literal notranslate"><span class="pre">logg.alpha</span></code> records the incoming fractions in the order
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">[</mo>
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">d</mi>
+  </msup>
+  <mo>,</mo>
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
+  <mo stretchy="false">]</mo>
+</math></span>. The following check includes
+full and damped steps.</p>
 <div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">k</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">:(</span><span class="nb">size</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
-<span class="n">alpha_p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">logg</span><span class="p">.</span><span class="n">alpha</span><span class="p">(</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">'</span><span class="p">;</span>
+<span class="n">beta_p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">logg</span><span class="p">.</span><span class="n">alpha</span><span class="p">(</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">'</span><span class="p">;</span>
 <span class="n">before</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
 <span class="n">after</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">A</span><span class="o">*</span><span class="n">logg</span><span class="p">.</span><span class="n">Y</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
-<span class="n">err</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">alpha_p</span><span class="p">);</span>
+<span class="n">err</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">beta_p</span><span class="p">);</span>
 <span class="nb">assert</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">err</span><span class="p">(:)))</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">)</span>
 <span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">Y</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">logg</span><span class="p">.</span><span class="n">Z</span><span class="p">(:,</span><span class="w"> </span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">)))</span>
 <span class="nb">assert</span><span class="p">(</span><span class="nb">isequal</span><span class="p">(</span><span class="n">logg</span><span class="p">.</span><span class="n">X</span><span class="p">(:,</span><span class="w"> </span><span class="k">end</span><span class="p">),</span><span class="w"> </span><span class="n">xopt</span><span class="p">))</span>
@@ -1091,24 +1464,67 @@ against the full Newton equations before damping. The
 </section>
 <section id="connection-to-the-paper">
 <h2>Connection to the paper<a class="headerlink" href="#connection-to-the-paper" title="Link to this heading"></a></h2>
-<p>Section III of the <a class="reference internal" href="formulation.html#connection-to-the-paper"><span class="std std-ref">manuscript</span></a>
-presents Algorithm 1. Equations (5) and (11)–(13) define the local
-barrier problems, (14)–(18) the stopping and barrier tests, and (19)–(24)
-the Newton system and Schur complement.</p>
-<p>The serial implementation retains the initial barrier target for the
-first step and selects each target before condensing. Its barrier floor
-is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+<p>Section III of the <a class="reference internal" href="formulation.html#connection-to-the-paper"><span class="std std-ref">paper</span></a>
+presents Algorithm 1. The serial implementation makes the following choices.</p>
+<ul class="simple">
+<li><p>The stopping test in (16) uses <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>E</mi>
+    <mn>0</mn>
+  </msup>
+  <mo>≤</mo>
+  <mi>ϵ</mi>
+</math></span>. The code also checks <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>μ</mi>
+  <mo>≤</mo>
+  <mi>ϵ</mi>
+</math></span>.</p></li>
+<li><p>The first coordination step keeps <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>μ</mi>
+    <mn>0</mn>
+  </msub>
+</math></span>. Later steps select the next target before condensing, with a floor of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>ϵ</mi>
   <mo stretchy="false">/</mo>
   <mn>100</mn>
-</math></span>, compared with <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+</math></span> instead of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>ϵ</mi>
   <mo stretchy="false">/</mo>
   <mn>10</mn>
-</math></span> in equation (18). It omits
-parallel communication, the inertia correction of Algorithm 2 and the
-globalization strategy of Algorithm 3. The paper’s parallel timings
-refer to a different configuration.</p>
+</math></span> in (18).</p></li>
+<li><p>Equation (10) assigns <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
+</math></span> to <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>κ</mi>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">d</mi>
+  </msup>
+</math></span> to <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>λ</mi>
+</math></span>. The serial code applies <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">d</mi>
+  </msup>
+</math></span> to <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>κ</mi>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>β</mi>
+    <mi mathvariant="normal">p</mi>
+  </msup>
+</math></span> to <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>λ</mi>
+</math></span>.</p></li>
+</ul>
+<p>The serial solver omits parallel communication, the inertia correction
+of Algorithm 2 and the globalization strategy of Algorithm 3.</p>
 </section>
 </section>
 

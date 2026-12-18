@@ -9,7 +9,7 @@
   <title>Installation &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/install.html" />
@@ -21,7 +21,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Choose a partition" href="partitions.html" />
+    <link rel="next" title="Six AC OPF examples" href="examples.html" />
     <link rel="prev" title="Distributed AC optimal power flow" href="index.html" /> 
 </head>
 
@@ -46,26 +46,29 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#set-up-matpower">Set up MATPOWER</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#set-up-baladin-m">Set up BALADIN.m</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#verify-the-setup">Verify the setup</a></li>
-</ul>
-</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul>
@@ -99,43 +102,20 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
-<p>BALADIN.m requires MATLAB and <a class="reference external" href="https://matpower.org/">MATPOWER</a>. The serial
-solver uses MATLAB backslash. No additional toolbox, parallel pool or external
-linear solver is required. We tested MATLAB R2025a and MATPOWER 8.1 on Apple silicon.</p>
-<section id="set-up-matpower">
-<h2>Set up MATPOWER<a class="headerlink" href="#set-up-matpower" title="Link to this heading"></a></h2>
-<p>If MATPOWER is already on the path, skip this step. Otherwise, run the
-following commands from the MATPOWER 8.1 folder for the current session.</p>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">install_matpower</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
-<span class="n">mpver</span>
-<span class="s">which</span><span class="w"> </span><span class="s">loadcase</span>
-<span class="nb">which</span><span class="w"> </span><span class="n">runopf</span>
+<p>MATLAB and MATPOWER are required. <a class="reference external" href="https://matpower.org/about/get-started/">Install MATPOWER</a>
+before running BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
+The serial solver requires no additional MATLAB toolboxes.</p>
+<p>From the project root, set up BALADIN.m once per MATLAB session and
+run the nine-bus test.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="s">'src'</span><span class="p">)</span>
+<span class="n">setup_baladin</span>
+<span class="s">test_distopf</span>
 </pre></div>
 </div>
-</section>
-<section id="set-up-baladin-m">
-<h2>Set up BALADIN.m<a class="headerlink" href="#set-up-baladin-m" title="Link to this heading"></a></h2>
-<p>The serial package is under review. Once you have the package, open the
-folder containing <code class="docutils literal notranslate"><span class="pre">setup_baladin.m</span></code>. Run once per MATLAB session.</p>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">setup_baladin</span>
-<span class="s">which</span><span class="w"> </span><span class="s">run_distopf</span><span class="w"> </span><span class="o">-</span><span class="nb">all</span>
-<span class="nb">which</span><span class="w"> </span><span class="n">baladin_options</span><span class="w"> </span><span class="o">-</span><span class="nb">all</span>
-</pre></div>
-</div>
-<p>The first matches should point to <code class="docutils literal notranslate"><span class="pre">src/solver/BALADIN/</span></code> and its <code class="docutils literal notranslate"><span class="pre">option/</span></code>
-subfolder in the same checkout. You can now change working folders.
-Use <code class="docutils literal notranslate"><span class="pre">setup_baladin</span></code> to keep the internal model folders off the global path.</p>
-</section>
-<section id="verify-the-setup">
-<h2>Verify the setup<a class="headerlink" href="#verify-the-setup" title="Link to this heading"></a></h2>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">results</span><span class="p">,</span><span class="w"> </span><span class="nb">flag</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">run_distopf</span><span class="p">(</span><span class="s">'case9'</span><span class="p">);</span>
-<span class="nb">assert</span><span class="p">(</span><span class="nb">flag</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">message</span><span class="p">)</span>
-<span class="p">[</span><span class="n">results</span><span class="p">.</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">regions</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">baladin</span><span class="p">.</span><span class="n">tie_lines</span><span class="p">]</span>
-</pre></div>
-</div>
-<p>Expect a cost of <strong>5296.69</strong>, two regions and two tie lines.
-Run <a class="reference internal" href="testing.html"><span class="std std-doc">test_baladin</span></a> to compare seven networks with MATPOWER.</p>
-</section>
+<p>The <a class="reference internal" href="testing.html"><span class="std std-doc">quick test</span></a> compares BALADIN with MIPS. Run
+<code class="docutils literal notranslate"><span class="pre">test_distopf('all')</span></code> for <a class="reference internal" href="examples.html"><span class="std std-doc">six networks</span></a>.</p>
+<p>The <a class="reference internal" href="partitions.html"><span class="std std-doc">included partitions</span></a> are ready to use.
+To generate new partitions, see <a class="reference internal" href="third-party.html"><span class="std std-doc">KaHIP</span></a>.</p>
 </section>
 
 
@@ -143,7 +123,7 @@ Run <a class="reference internal" href="testing.html"><span class="std std-doc">
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="Distributed AC optimal power flow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="partitions.html" class="btn btn-neutral float-right" title="Choose a partition" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="examples.html" class="btn btn-neutral float-right" title="Six AC OPF examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

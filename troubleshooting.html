@@ -9,7 +9,7 @@
   <title>Troubleshooting &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/troubleshooting.html" />
@@ -21,8 +21,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Regional AC optimal power flow" href="formulation.html" />
-    <link rel="prev" title="Run the eight examples" href="examples.html" /> 
+    <link rel="next" title="Convergence by region count" href="convergence.html" />
+    <link rel="prev" title="Read and check a solution" href="results.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,10 +47,10 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Troubleshooting</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#matlab-cannot-find-a-function">MATLAB cannot find a function</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#input-and-numerical-errors">Input and numerical errors</a></li>
@@ -59,14 +59,22 @@
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul>
@@ -102,8 +110,7 @@
 <h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h1>
 <section id="matlab-cannot-find-a-function">
 <h2>MATLAB cannot find a function<a class="headerlink" href="#matlab-cannot-find-a-function" title="Link to this heading"></a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">setup_baladin</span></code> from the project root. Check the first match for each
-function in the working folder.</p>
+<p>After <a class="reference internal" href="install.html"><span class="std std-doc">setting up BALADIN.m</span></a>, check which files MATLAB finds first.</p>
 <div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">which</span><span class="w"> </span><span class="n">setup_baladin</span><span class="w"> </span><span class="o">-</span><span class="nb">all</span>
 <span class="nb">which</span><span class="w"> </span><span class="n">run_distopf</span><span class="w"> </span><span class="o">-</span><span class="nb">all</span>
 <span class="nb">which</span><span class="w"> </span><span class="n">baladin_options</span><span class="w"> </span><span class="o">-</span><span class="nb">all</span>
@@ -113,7 +120,7 @@ function in the working folder.</p>
 </pre></div>
 </div>
 <p>The first three functions should belong to one BALADIN.m checkout and the
-last three to one <a class="reference internal" href="install.html"><span class="std std-doc">MATPOWER installation</span></a>.</p>
+last three to one <a class="reference external" href="https://matpower.org/">MATPOWER installation</a>.</p>
 </section>
 <section id="input-and-numerical-errors">
 <h2>Input and numerical errors<a class="headerlink" href="#input-and-numerical-errors" title="Link to this heading"></a></h2>
@@ -125,13 +132,13 @@ last three to one <a class="reference internal" href="install.html"><span class=
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">baladin:matpower</span></code></p></td>
-<td><p>Add MATPOWER to the MATLAB path.</p></td>
+<td><p>Check that MATLAB can find <a class="reference external" href="https://matpower.org/">MATPOWER</a>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">baladin:option</span></code></p></td>
 <td><p>Check <a class="reference internal" href="options.html"><span class="std std-doc">option names and values</span></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">baladin:region</span></code></p></td>
-<td><p>Choose a <a class="reference internal" href="partitions.html#converged-region-counts"><span class="std std-ref">saved count</span></a> for a case name, or supply consecutive labels starting at 1 in bus row order.</p></td>
+<td><p>Choose a <a class="reference internal" href="partitions.html"><span class="std std-doc">region count</span></a> for a case name, or supply consecutive labels starting at 1 in bus row order.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">baladin:internal</span></code></p></td>
 <td><p>Change equipment status before converting to internal numbering.</p></td>
@@ -164,13 +171,13 @@ last three to one <a class="reference internal" href="install.html"><span class=
 </pre></div>
 </div>
 <p>If the residuals still decrease at the iteration limit, increase <code class="docutils literal notranslate"><span class="pre">max_iter</span></code>.
-If they stagnate, check the start and scaling as in the <a class="reference internal" href="examples.html"><span class="std std-doc">RTE examples</span></a>.
+If they stagnate, check the <a class="reference internal" href="options.html"><span class="std std-doc">initial voltages and scaling</span></a>.
 If <code class="docutils literal notranslate"><span class="pre">d.converged</span></code> is true, inspect the <a class="reference internal" href="results.html"><span class="std std-doc">physical violations</span></a>.</p>
 </section>
 <section id="comparison-with-matpower">
 <h2>Comparison with MATPOWER<a class="headerlink" href="#comparison-with-matpower" title="Link to this heading"></a></h2>
 <p>Check the network, costs, limits, initial point and stopping tolerances.
-The <a class="reference internal" href="testing.html"><span class="std std-doc">seven-case test</span></a> sets MIPS tolerances explicitly.
+See the <a class="reference internal" href="testing.html"><span class="std std-doc">test suite</span></a> for a comparison with MIPS.
 AC OPF is nonconvex. Compare feasibility and dispatch as well as cost.</p>
 </section>
 </section>
@@ -179,8 +186,8 @@ AC OPF is nonconvex. Compare feasibility and dispatch as well as cost.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="examples.html" class="btn btn-neutral float-left" title="Run the eight examples" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="formulation.html" class="btn btn-neutral float-right" title="Regional AC optimal power flow" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="results.html" class="btn btn-neutral float-left" title="Read and check a solution" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="convergence.html" class="btn btn-neutral float-right" title="Convergence by region count" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

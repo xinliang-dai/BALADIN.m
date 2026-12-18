@@ -9,7 +9,7 @@
   <title>Check against centralized AC OPF &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/testing.html" />
@@ -21,8 +21,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="MATPOWER 8.1 benchmarks" href="benchmarks.html" />
-    <link rel="prev" title="Step through the nine-bus model" href="walkthrough.html" /> 
+    <link rel="next" title="Regional AC optimal power flow" href="formulation.html" />
+    <link rel="prev" title="Run the benchmarks" href="benchmarks.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,25 +47,31 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Check against centralized AC OPF</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#read-the-test-report">Read the test report</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#what-the-tests-check">What the tests check</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#reference-results">Reference results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#regression-tests">Regression tests</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul>
@@ -99,115 +105,38 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="check-against-centralized-ac-opf">
 <h1>Check against centralized AC OPF<a class="headerlink" href="#check-against-centralized-ac-opf" title="Link to this heading"></a></h1>
-<p>From the project root, run</p>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">report</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">test_baladin</span><span class="p">();</span>
+<p>From the project root, run the nine-bus test.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="s">'src'</span><span class="p">)</span>
+<span class="n">setup_baladin</span>
+<span class="s">test_distopf</span>
 </pre></div>
 </div>
-<p>For each network, we compare two starts, flat and case voltages, with one
-centralized MIPS solution. The <a class="reference internal" href="test_baladin.html"><span class="std std-doc">test function</span></a> returns
-the flat-start results. Use <code class="docutils literal notranslate"><span class="pre">test_baladin(0)</span></code> for silent tests or
-<code class="docutils literal notranslate"><span class="pre">test_baladin(5)</span></code> for both iteration logs. For a separate MIPS run at
-each distinct initial point, use the <a class="reference internal" href="benchmarks.html"><span class="std std-doc">matched comparison</span></a>.</p>
-<section id="read-the-test-report">
-<h2>Read the test report<a class="headerlink" href="#read-the-test-report" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">df</span></code> is the absolute cost difference divided by the absolute MIPS cost. If the MIPS cost is zero, we use the absolute difference.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">viol</span></code> is the largest <a class="reference internal" href="results.html"><span class="std std-doc">physical violation</span></a> in per unit.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">et</span></code> and <code class="docutils literal notranslate"><span class="pre">et_parallel_est</span></code> give the measured serial solver time and estimated parallel time in seconds.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">et_matpower</span></code> is MATPOWER’s <code class="docutils literal notranslate"><span class="pre">ref.et</span></code>. It includes case loading, setup and result conversion. The BALADIN.m solver times exclude these steps.</p></li>
-</ul>
-<p>The test reports <code class="docutils literal notranslate"><span class="pre">df</span></code> at full precision in the table. Failed solves,
-nonfinite differences and infeasible solutions stop the test.</p>
-</section>
-<section id="what-the-tests-check">
-<h2>What the tests check<a class="headerlink" href="#what-the-tests-check" title="Link to this heading"></a></h2>
-<p>We set <code class="docutils literal notranslate"><span class="pre">feastol</span></code>, <code class="docutils literal notranslate"><span class="pre">gradtol</span></code>, <code class="docutils literal notranslate"><span class="pre">comptol</span></code> and <code class="docutils literal notranslate"><span class="pre">costtol</span></code> in MIPS to the same
-tolerance as <code class="docutils literal notranslate"><span class="pre">tol</span></code> in BALADIN.m. For <code class="docutils literal notranslate"><span class="pre">case300</span></code> and <code class="docutils literal notranslate"><span class="pre">case1354pegase</span></code> we use
-<code class="docutils literal notranslate"><span class="pre">mips.sigma</span> <span class="pre">=</span> <span class="pre">0.5</span></code>. Both solutions must satisfy a common physical tolerance
-of <code class="docutils literal notranslate"><span class="pre">5e-5</span></code> p.u. BALADIN.m also checks voltage consensus.</p>
-<p>The tests cover the regional derivatives, the condensed coordination step,
-barrier updates, partitions and reconstruction. Cases include a phase-shifting
-transformer, a binding tie-line limit, a fixed voltage, offline equipment
-and regions without generation. Invalid inputs and a forced iteration limit
-test the failure paths.</p>
-<p>The <a class="reference internal" href="partitions.html#converged-region-counts"><span class="std std-ref">region count tests</span></a> compare
-the selected assignment and starting voltages with explicit inputs.
-They also check missing counts and the extra region in a separator partition.</p>
-</section>
-<section id="reference-results">
-<h2>Reference results<a class="headerlink" href="#reference-results" title="Link to this heading"></a></h2>
-<p>We used a flat start, <code class="docutils literal notranslate"><span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1e-6</span></code> and <code class="docutils literal notranslate"><span class="pre">gmax</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Case</p></th>
-<th class="head text-right"><p>Regions</p></th>
-<th class="head text-right"><p>Iterations</p></th>
-<th class="head text-right"><p>BALADIN.m cost</p></th>
-<th class="head text-right"><p>MIPS cost</p></th>
-<th class="head text-right"><p>df</p></th>
-<th class="head text-right"><p>viol (p.u.)</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>case9</p></td>
-<td class="text-right"><p>2</p></td>
-<td class="text-right"><p>12</p></td>
-<td class="text-right"><p>5.30E+03</p></td>
-<td class="text-right"><p>5.30E+03</p></td>
-<td class="text-right"><p>3.09E-08</p></td>
-<td class="text-right"><p>1.07E-07</p></td>
-</tr>
-<tr class="row-odd"><td><p>case14</p></td>
-<td class="text-right"><p>2</p></td>
-<td class="text-right"><p>14</p></td>
-<td class="text-right"><p>6.37E+03</p></td>
-<td class="text-right"><p>6.37E+03</p></td>
-<td class="text-right"><p>7.46E-09</p></td>
-<td class="text-right"><p>2.38E-11</p></td>
-</tr>
-<tr class="row-even"><td><p>case30</p></td>
-<td class="text-right"><p>3</p></td>
-<td class="text-right"><p>20</p></td>
-<td class="text-right"><p>5.77E+02</p></td>
-<td class="text-right"><p>5.77E+02</p></td>
-<td class="text-right"><p>4.69E-08</p></td>
-<td class="text-right"><p>2.02E-09</p></td>
-</tr>
-<tr class="row-odd"><td><p>case57</p></td>
-<td class="text-right"><p>3</p></td>
-<td class="text-right"><p>13</p></td>
-<td class="text-right"><p>4.17E+04</p></td>
-<td class="text-right"><p>4.17E+04</p></td>
-<td class="text-right"><p>1.51E-08</p></td>
-<td class="text-right"><p>3.07E-07</p></td>
-</tr>
-<tr class="row-even"><td><p>case118</p></td>
-<td class="text-right"><p>5</p></td>
-<td class="text-right"><p>21</p></td>
-<td class="text-right"><p>1.30E+05</p></td>
-<td class="text-right"><p>1.30E+05</p></td>
-<td class="text-right"><p>1.59E-07</p></td>
-<td class="text-right"><p>7.48E-09</p></td>
-</tr>
-<tr class="row-odd"><td><p>case300</p></td>
-<td class="text-right"><p>5</p></td>
-<td class="text-right"><p>20</p></td>
-<td class="text-right"><p>7.20E+05</p></td>
-<td class="text-right"><p>7.20E+05</p></td>
-<td class="text-right"><p>5.01E-08</p></td>
-<td class="text-right"><p>1.49E-06</p></td>
-</tr>
-<tr class="row-even"><td><p>case1354pegase</p></td>
-<td class="text-right"><p>10</p></td>
-<td class="text-right"><p>38</p></td>
-<td class="text-right"><p>7.41E+04</p></td>
-<td class="text-right"><p>7.41E+04</p></td>
-<td class="text-right"><p>3.45E-08</p></td>
-<td class="text-right"><p>7.25E-10</p></td>
-</tr>
-</tbody>
-</table>
-<p>The PEGASE case uses identical linear generation costs and has two generators with unrestricted reactive output. BALADIN.m preserves their <code class="docutils literal notranslate"><span class="pre">QMIN</span> <span class="pre">=</span> <span class="pre">-Inf</span></code> and <code class="docutils literal notranslate"><span class="pre">QMAX</span> <span class="pre">=</span> <span class="pre">Inf</span></code> limits. For the case description and citation details, see <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">case1354pegase</span></code> in MATPOWER, <a class="reference external" href="https://arxiv.org/abs/1603.01533">Josz et al.</a> and <a class="reference external" href="https://doi.org/10.1109/TPWRS.2013.2251015">Fliscounakis et al.</a>.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">case9</span></code> with two regions and two tie lines, the generation cost is
+approximately <strong>5296.69</strong>. To compare each saved partition for one
+network, pass its MATPOWER case name.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">test_distopf</span><span class="p">(</span><span class="s">'case118'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Run <code class="docutils literal notranslate"><span class="pre">test_distopf('all')</span></code> for the <a class="reference internal" href="examples.html"><span class="std std-doc">six examples</span></a>.
+Use <a class="reference internal" href="benchmarks.html"><span class="std std-doc">the benchmarks</span></a> to select region counts or save the
+numerical results.</p>
+<section id="regression-tests">
+<h2>Regression tests<a class="headerlink" href="#regression-tests" title="Link to this heading"></a></h2>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">report</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">test_baladin</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">report</span><span class="p">(:,</span><span class="w"> </span><span class="p">{</span><span class="s">'regions'</span><span class="p">,</span><span class="s">'cost'</span><span class="p">,</span><span class="s">'reference'</span><span class="p">,</span><span class="s">'df'</span><span class="p">,</span><span class="s">'viol'</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="test_baladin.html"><span class="std std-doc">test suite</span></a> checks the regional derivatives,
+coordination step, bus numbering, partition loading and solution
+reconstruction. It compares BALADIN with MIPS for <code class="docutils literal notranslate"><span class="pre">case9</span></code>, <code class="docutils literal notranslate"><span class="pre">case14</span></code>,
+<code class="docutils literal notranslate"><span class="pre">case30</span></code>, <code class="docutils literal notranslate"><span class="pre">case57</span></code>, <code class="docutils literal notranslate"><span class="pre">case118</span></code>, <code class="docutils literal notranslate"><span class="pre">case300</span></code> and <code class="docutils literal notranslate"><span class="pre">case1354pegase</span></code>. The tests
+use both flat and case voltages. The report shows the flat starts.</p>
+<p>In the report, <code class="docutils literal notranslate"><span class="pre">df</span></code> measures the absolute cost difference relative to the
+MIPS cost. If the MIPS cost is zero, <code class="docutils literal notranslate"><span class="pre">df</span></code> gives the absolute difference.
+<code class="docutils literal notranslate"><span class="pre">viol</span></code> gives the largest <a class="reference internal" href="results.html#feasibility"><span class="std std-ref">network violation</span></a> in
+per unit.</p>
+<p>See the <a class="reference internal" href="convergence.html"><span class="std std-doc">convergence table</span></a> for the results by case and
+number of regions.</p>
 </section>
 </section>
 
@@ -215,8 +144,8 @@ They also check missing counts and the extra region in a separator partition.</p
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="walkthrough.html" class="btn btn-neutral float-left" title="Step through the nine-bus model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="benchmarks.html" class="btn btn-neutral float-right" title="MATPOWER 8.1 benchmarks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="benchmarks.html" class="btn btn-neutral float-left" title="Run the benchmarks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="formulation.html" class="btn btn-neutral float-right" title="Regional AC optimal power flow" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

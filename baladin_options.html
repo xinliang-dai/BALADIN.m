@@ -9,7 +9,7 @@
   <title>baladin_options &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/baladin_options.html" />
@@ -47,20 +47,28 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="formulation.html">Regional AC optimal power flow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul class="current">
@@ -99,7 +107,7 @@ iteration log. In MATLAB, enter <code class="docutils literal notranslate"><span
 <dl class="mat function">
 <dt class="sig sig-object mat" id="baladin.baladin_options">
 <span class="sig-name descname"><span class="pre">baladin_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">varargin</span></em><span class="sig-paren">)</span><a class="headerlink" href="#baladin.baladin_options" title="Link to this definition"></a></dt>
-<dd><p>baladin_options - Configure the serial barrier ALADIN solver.</p>
+<dd><p>baladin_options - Configure the serial BALADIN solver.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>opt = baladin_options()
 opt = baladin_options('name', value, ...)
 opt = baladin_options(overrides)
@@ -110,14 +118,17 @@ the defaults below. Pass the returned struct to run_distopf.
   print_level      1       0 for silent, 1 for summary, 5 for iterations
   tol              1e-6    Scaled KKT stopping tolerance
   feasibility_tol  5e-5    Maximum accepted network violation in p.u.
-  max_iter         200     Maximum number of outer iterations
+  max_iter         200     Maximum number of BALADIN iterations
   start            'flat'  Unit voltage, or 'case' for input VM and VA
   mu0              0.1     Initial barrier parameter
   rho              1       Local proximal penalty
   boundary_weight  100     Proximal weight on shared voltage components
   gmax             1       Initial derivative scaling threshold
 
-Level 5 prints one row per outer iteration and a final summary.
+This struct sets max_iter explicitly. To let run_distopf use 500
+above 1,000 in-service buses, pass a struct without max_iter.
+
+Level 5 prints one row per BALADIN iteration and a final summary.
 The older 'verbose' inputs 0, 1 and 2 map to levels 0, 1 and 5.
 Use a positive integer for max_iter, 1e-12 &lt;= tol &lt; 1 and
 0 &lt; mu0 &lt; 1. Use finite positive values for feasibility_tol,

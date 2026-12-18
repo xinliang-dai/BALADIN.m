@@ -9,7 +9,7 @@
   <title>Regional AC optimal power flow &mdash; BALADIN.m</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=63c78282" />
+      <link rel="stylesheet" type="text/css" href="_static/baladin.css?v=46710c34" />
 
   
     <link rel="canonical" href="https://xinliang-dai.github.io/BALADIN.m/formulation.html" />
@@ -21,8 +21,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="One B-ALADIN iteration" href="algorithm.html" />
-    <link rel="prev" title="Troubleshooting" href="troubleshooting.html" /> 
+    <link rel="next" title="One BALADIN iteration" href="algorithm.html" />
+    <link rel="prev" title="Check against centralized AC OPF" href="testing.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,11 +47,17 @@
               <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Six AC OPF examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partitions.html">Choose a partition</a></li>
 <li class="toctree-l1"><a class="reference internal" href="options.html">Solver settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Read and check a solution</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Run the eight examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convergence.html">Convergence by region count</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Run the benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Method and implementation</span></p>
 <ul class="current">
@@ -67,11 +73,13 @@
 <li class="toctree-l2"><a class="reference internal" href="#connection-to-the-paper">Connection to the paper</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One B-ALADIN iteration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithm.html">One BALADIN iteration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="walkthrough.html">Step through the nine-bus model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testing.html">Check against centralized AC OPF</a></li>
-<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">MATPOWER 8.1 benchmarks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation and licenses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Third-party support</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="third-party.html">KaHIP</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">MATLAB reference</span></p>
 <ul>
@@ -105,6 +113,43 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="regional-ac-optimal-power-flow">
 <h1>Regional AC optimal power flow<a class="headerlink" href="#regional-ac-optimal-power-flow" title="Link to this heading"></a></h1>
+<p>We denote the sets of buses, lines and regions by <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>𝒩</mi>
+</math></span>,
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ℒ</mi>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ℛ</mi>
+</math></span>. Each region <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ℓ</mi>
+  <mo>∈</mo>
+  <mi>ℛ</mi>
+</math></span> has core
+buses and copies of neighboring buses. Its local bus set is
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>𝒩</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>=</mo>
+  <msubsup>
+    <mi>𝒩</mi>
+    <mi>ℓ</mi>
+    <mi>core</mi>
+  </msubsup>
+  <mo>∪</mo>
+  <msubsup>
+    <mi>𝒩</mi>
+    <mi>ℓ</mi>
+    <mi>copy</mi>
+  </msubsup>
+</math></span>.
+The local lines <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>ℒ</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span> include the tie lines incident on the region.</p>
 <p>The default <code class="docutils literal notranslate"><span class="pre">case9</span></code> partition has two regions and two tie lines with four
 distinct terminal buses. Each region represents all four terminal voltages.
 Equating their real and imaginary components gives eight scalar consensus
@@ -130,12 +175,12 @@ and its terminal buses. The <code class="docutils literal notranslate"><span cla
 rows, which coincide with the original bus IDs in <code class="docutils literal notranslate"><span class="pre">case9</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MatPowerCasefile</span></code> loads the internal case. The vector supplied to
 <code class="docutils literal notranslate"><span class="pre">assign_bus_area</span></code> specifies the owner of each bus. <code class="docutils literal notranslate"><span class="pre">splitMPC.split_mpc</span></code>
-orders the owned buses first, followed by the copies.</p>
+orders the core buses first, followed by the copies.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
-<th class="head"><p>Owned buses in local order</p></th>
-<th class="head"><p>Copies in local order</p></th>
+<th class="head"><p>Core buses in local order</p></th>
+<th class="head"><p>Copy buses in local order</p></th>
 <th class="head"><p>Generator buses</p></th>
 <th class="head text-right"><p>State length</p></th>
 </tr>
@@ -160,31 +205,33 @@ region 1 (row 7 to row 3) and local branch 5 in region 2 (row 4 to row 5).</p>
 </section>
 <section id="state-and-objective">
 <h2>State and objective<a class="headerlink" href="#state-and-objective" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">parseDistProblem.create_distributed_opf('rectangular')</span></code> constructs the
+<p><code class="docutils literal notranslate"><span class="pre">problem.create_distributed_opf('rectangular')</span></code> constructs the
 regional costs, constraints, derivatives and consensus matrices. The
 <a class="reference internal" href="walkthrough.html"><span class="std std-doc">class walkthrough</span></a> gives the full MATLAB call.</p>
-<p>For region <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <mi>ℓ</mi>
-</math></span>, <code class="docutils literal notranslate"><span class="pre">create_local_opf_rec</span></code> stacks the voltage components
-at all local buses and the active and reactive outputs of owned generators.</p>
-<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+<p>At bus <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>i</mi>
+</math></span>, the complex voltage is <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
     <mi>V</mi>
-    <mi>ℓ</mi>
+    <mi>i</mi>
   </msub>
   <mo>=</mo>
   <msub>
-    <mi>U</mi>
-    <mi>ℓ</mi>
+    <mi>u</mi>
+    <mi>i</mi>
   </msub>
   <mo>+</mo>
   <mi mathvariant="normal">j</mi>
   <msub>
-    <mi>W</mi>
-    <mi>ℓ</mi>
+    <mi>w</mi>
+    <mi>i</mi>
   </msub>
-  <mo>,</mo>
-  <mspace width="2em"></mspace>
+</math></span>.
+For region <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>ℓ</mi>
+</math></span>, <code class="docutils literal notranslate"><span class="pre">create_local_opf_rec</span></code> stacks the voltages at all
+local buses and the outputs of generators at core buses.</p>
+<div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <msub>
     <mi>x</mi>
     <mi>ℓ</mi>
@@ -192,35 +239,71 @@ at all local buses and the active and reactive outputs of owned generators.</p>
   <mo>=</mo>
   <mo stretchy="false">(</mo>
   <msub>
-    <mi>U</mi>
+    <mi>u</mi>
     <mi>ℓ</mi>
   </msub>
   <mo>,</mo>
   <msub>
-    <mi>W</mi>
+    <mi>w</mi>
     <mi>ℓ</mi>
   </msub>
   <mo>,</mo>
-  <msub>
-    <mi>P</mi>
-    <mrow>
-      <mi>g</mi>
-      <mo>,</mo>
-      <mi>ℓ</mi>
-    </mrow>
-  </msub>
+  <msubsup>
+    <mi>p</mi>
+    <mi>ℓ</mi>
+    <mi>g</mi>
+  </msubsup>
   <mo>,</mo>
-  <msub>
-    <mi>Q</mi>
-    <mrow>
-      <mi>g</mi>
-      <mo>,</mo>
-      <mi>ℓ</mi>
-    </mrow>
-  </msub>
+  <msubsup>
+    <mi>q</mi>
+    <mi>ℓ</mi>
+    <mi>g</mi>
+  </msubsup>
   <mo stretchy="false">)</mo>
   <mo>.</mo>
-</math></div><p>The four vectors in <code class="docutils literal notranslate"><span class="pre">entries{ell}</span></code> index the state blocks. In region 1,
+</math></div><table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Paper</p></th>
+<th class="head"><p>MATLAB block</p></th>
+<th class="head"><p>Quantity in per unit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>u</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo>,</mo>
+  <msub>
+    <mi>w</mi>
+    <mi>ℓ</mi>
+  </msub>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">U</span></code>, <code class="docutils literal notranslate"><span class="pre">W</span></code></p></td>
+<td><p>Real and imaginary voltage components at core and copy buses</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>p</mi>
+    <mi>ℓ</mi>
+    <mi>g</mi>
+  </msubsup>
+  <mo>,</mo>
+  <msubsup>
+    <mi>q</mi>
+    <mi>ℓ</mi>
+    <mi>g</mi>
+  </msubsup>
+</math></span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Pg</span></code>, <code class="docutils literal notranslate"><span class="pre">Qg</span></code></p></td>
+<td><p>Active and reactive power of each generator at a core bus</p></td>
+</tr>
+</tbody>
+</table>
+<p>The paper aggregates generation by bus. MATLAB keeps one pair of
+variables per generator and sums their injections at each core bus.</p>
+<p>The four vectors in <code class="docutils literal notranslate"><span class="pre">entries{ell}</span></code> index the state blocks. In region 1,
 seven complex voltages and two pairs of generator outputs give
 <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mn>2</mn>
@@ -270,11 +353,17 @@ and coefficients from <code class="docutils literal notranslate"><span class="pr
     <mi>f</mi>
     <mi>ℓ</mi>
   </msub>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>x</mi>
+    <mi>ℓ</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
   <mo>=</mo>
   <munder>
     <mo movablelimits="true">∑</mo>
     <mrow>
-      <mi>g</mi>
+      <mi>r</mi>
       <mo>∈</mo>
       <msub>
         <mi>𝒢</mi>
@@ -287,17 +376,18 @@ and coefficients from <code class="docutils literal notranslate"><span class="pr
     <msub>
       <mi>a</mi>
       <mrow>
-        <mi>g</mi>
+        <mi>r</mi>
         <mo>,</mo>
         <mn>2</mn>
       </mrow>
     </msub>
     <mo stretchy="false">(</mo>
     <mi>M</mi>
-    <msub>
-      <mi>P</mi>
+    <msubsup>
+      <mi>p</mi>
+      <mi>r</mi>
       <mi>g</mi>
-    </msub>
+    </msubsup>
     <msup>
       <mo stretchy="false">)</mo>
       <mn>2</mn>
@@ -306,21 +396,22 @@ and coefficients from <code class="docutils literal notranslate"><span class="pr
     <msub>
       <mi>a</mi>
       <mrow>
-        <mi>g</mi>
+        <mi>r</mi>
         <mo>,</mo>
         <mn>1</mn>
       </mrow>
     </msub>
     <mi>M</mi>
-    <msub>
-      <mi>P</mi>
+    <msubsup>
+      <mi>p</mi>
+      <mi>r</mi>
       <mi>g</mi>
-    </msub>
+    </msubsup>
     <mo>+</mo>
     <msub>
       <mi>a</mi>
       <mrow>
-        <mi>g</mi>
+        <mi>r</mi>
         <mo>,</mo>
         <mn>0</mn>
       </mrow>
@@ -336,21 +427,32 @@ constant terms.</p>
 <h2>Local physics<a class="headerlink" href="#local-physics" title="Link to this heading"></a></h2>
 <p>Let <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>Y</mi>
-</math></span> denote the regional bus admittance matrix, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>S</mi>
-    <mi>d</mi>
-  </msub>
-</math></span> the complex
-demand in per unit, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>=</mo>
+  <mi>G</mi>
+  <mo>+</mo>
+  <mi mathvariant="normal">j</mi>
+  <mi>B</mi>
+</math></span> denote the regional bus admittance matrix and
+<span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>p</mi>
+    <mi>l</mi>
+  </msup>
+  <mo>,</mo>
+  <msup>
+    <mi>q</mi>
+    <mi>l</mi>
+  </msup>
+</math></span> the active and reactive loads in per unit. The matrix <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
     <mi>C</mi>
     <mi>g</mi>
   </msub>
-</math></span> the generator-to-bus map and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+</math></span>
+maps generator outputs to buses. With <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mo>⊙</mo>
-</math></span> elementwise
-multiplication. The complex power mismatch is</p>
+</math></span> denoting elementwise
+multiplication, the complex power mismatch is</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <mi>m</mi>
   <mo>=</mo>
@@ -364,36 +466,80 @@ multiplication. The complex power mismatch is</p>
     <mo accent="true">_</mo>
   </mover>
   <mo>+</mo>
-  <msub>
-    <mi>S</mi>
-    <mi>d</mi>
-  </msub>
+  <msup>
+    <mi>p</mi>
+    <mi>l</mi>
+  </msup>
+  <mo>+</mo>
+  <mi mathvariant="normal">j</mi>
+  <msup>
+    <mi>q</mi>
+    <mi>l</mi>
+  </msup>
   <mo>−</mo>
   <msub>
     <mi>C</mi>
     <mi>g</mi>
   </msub>
   <mo stretchy="false">(</mo>
-  <msub>
-    <mi>P</mi>
+  <msup>
+    <mi>p</mi>
     <mi>g</mi>
-  </msub>
+  </msup>
   <mo>+</mo>
   <mi mathvariant="normal">j</mi>
-  <msub>
-    <mi>Q</mi>
+  <msup>
+    <mi>q</mi>
     <mi>g</mi>
-  </msub>
+  </msup>
   <mo stretchy="false">)</mo>
   <mo>.</mo>
-</math></div><p>Each region enforces zero mismatch at its owned buses. <code class="docutils literal notranslate"><span class="pre">con{ell}</span></code> lists
+</math></div><p>At each core bus, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>V</mi>
+    <mi>i</mi>
+  </msub>
+  <mover accent="false">
+    <mrow>
+      <mo stretchy="false">(</mo>
+      <mi>Y</mi>
+      <mi>V</mi>
+      <msub>
+        <mo stretchy="false">)</mo>
+        <mi>i</mi>
+      </msub>
+    </mrow>
+    <mo accent="true">_</mo>
+  </mover>
+  <mo>=</mo>
+  <msubsup>
+    <mi>p</mi>
+    <mi>i</mi>
+    <mi>inj</mi>
+  </msubsup>
+  <mo>+</mo>
+  <mi mathvariant="normal">j</mi>
+  <msubsup>
+    <mi>q</mi>
+    <mi>i</mi>
+    <mi>inj</mi>
+  </msubsup>
+</math></span>.
+Each region enforces <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>m</mi>
+    <mi>i</mi>
+  </msub>
+  <mo>=</mo>
+  <mn>0</mn>
+</math></span> at these buses. <code class="docutils literal notranslate"><span class="pre">con{ell}</span></code> lists
 the real parts of these rows of <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>m</mi>
 </math></span> followed by the imaginary parts.
 Copies enter the current calculation without additional balance equations.
 The reference bus satisfies <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
-    <mi>W</mi>
+    <mi>w</mi>
     <mi>ref</mi>
   </msub>
   <mo>=</mo>
@@ -407,37 +553,89 @@ The reference bus satisfies <span class="math notranslate"><math xmlns="http://w
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Voltage magnitude</p></td>
-<td><p>Lower and upper limits on <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+<td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msubsup>
-    <mi>U</mi>
+    <munder>
+      <mi>v</mi>
+      <mo>_</mo>
+    </munder>
+    <mi>i</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>≤</mo>
+  <msubsup>
+    <mi>u</mi>
     <mi>i</mi>
     <mn>2</mn>
   </msubsup>
   <mo>+</mo>
   <msubsup>
-    <mi>W</mi>
+    <mi>w</mi>
     <mi>i</mi>
     <mn>2</mn>
   </msubsup>
-</math></span>. The owner alone enforces a fixed magnitude.</p></td>
+  <mo>≤</mo>
+  <msup>
+    <munderover>
+      <mi>v</mi>
+      <mi>i</mi>
+      <mo accent="true">_</mo>
+    </munderover>
+    <mn>2</mn>
+  </msup>
+</math></span>. MATLAB applies distinct lower and upper bounds to both core and copy buses. Only the core bus enforces a fixed magnitude.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Active and reactive generation</p></td>
-<td><p>Per-unit bounds on each generator’s <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>P</mi>
+<td><p>Per-unit bounds on <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>p</mi>
+    <mi>r</mi>
     <mi>g</mi>
-  </msub>
+  </msubsup>
 </math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
-  <msub>
-    <mi>Q</mi>
+  <msubsup>
+    <mi>q</mi>
+    <mi>r</mi>
     <mi>g</mi>
-  </msub>
+  </msubsup>
+</math></span> for each generator <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>r</mi>
 </math></span>.</p></td>
 </tr>
 <tr class="row-even"><td><p>Rated branch</p></td>
-<td><p>Squared apparent power at each end cannot exceed the squared per-unit rating.</p></td>
+<td><p><span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>p</mi>
+    <mrow>
+      <mi>i</mi>
+      <mi>j</mi>
+    </mrow>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <msubsup>
+    <mi>q</mi>
+    <mrow>
+      <mi>i</mi>
+      <mi>j</mi>
+    </mrow>
+    <mn>2</mn>
+  </msubsup>
+  <mo>≤</mo>
+  <msup>
+    <munderover>
+      <mi>s</mi>
+      <mrow>
+        <mi>i</mi>
+        <mi>j</mi>
+      </mrow>
+      <mo accent="true">_</mo>
+    </munderover>
+    <mn>2</mn>
+  </msup>
+</math></span> at each end.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Branch phase difference</p></td>
+<tr class="row-odd"><td><p>Branch angle difference</p></td>
 <td><p>The serial driver rejects active angle limits before constructing the model.</p></td>
 </tr>
 </tbody>
@@ -468,7 +666,17 @@ The reference bus satisfies <span class="math notranslate"><math xmlns="http://w
   <mo>−</mo>
   <mn>6.25</mn>
 </math></span> with local voltages and an upper bound
-of zero. These constraints occupy rows 13 and 19 in <code class="docutils literal notranslate"><span class="pre">con{1}</span></code> and 11 and
+of zero. Here <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mi>f</mi>
+  </msub>
+</math></span> and <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mi>t</mi>
+  </msub>
+</math></span> denote the complex powers at the two ends. These constraints occupy rows 13 and 19 in <code class="docutils literal notranslate"><span class="pre">con{1}</span></code> and 11 and
 16 in <code class="docutils literal notranslate"><span class="pre">con{2}</span></code>.</p>
 <section id="equal-copies-can-still-violate-power-balance">
 <h3>Equal copies can still violate power balance<a class="headerlink" href="#equal-copies-can-still-violate-power-balance" title="Link to this heading"></a></h3>
@@ -487,13 +695,25 @@ is zero, but line charging produces a reactive mismatch of −0.167 p.u.</p>
 </section>
 <section id="where-the-eight-consensus-rows-come-from">
 <h2>Where the eight consensus rows come from<a class="headerlink" href="#where-the-eight-consensus-rows-come-from" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">create_local_consensus_matrix</span></code> assigns two rows to each distinct copy.
+<p>The affine consensus constraint in (4b) has <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msup>
+    <mi>N</mi>
+    <mi>λ</mi>
+  </msup>
+  <mo>=</mo>
+  <mn>8</mn>
+</math></span> rows for <code class="docutils literal notranslate"><span class="pre">case9</span></code>.
+<code class="docutils literal notranslate"><span class="pre">create_local_consensus_matrix</span></code> assigns two rows to each distinct copy.
 Parallel circuits sharing a copy reuse its rows. Each row computes
 <strong>owner minus copy</strong> independently of branch orientation.</p>
 <div class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <munder>
     <mo movablelimits="true">∑</mo>
-    <mi>ℓ</mi>
+    <mrow>
+      <mi>ℓ</mi>
+      <mo>∈</mo>
+      <mi>ℛ</mi>
+    </mrow>
   </munder>
   <msub>
     <mi>A</mi>
@@ -540,7 +760,7 @@ local row 5 in region 2.</p>
 <tbody>
 <tr class="row-even"><td><p>Real, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
-    <mi>U</mi>
+    <mi>u</mi>
     <mn>4</mn>
   </msub>
 </math></span></p></td>
@@ -550,7 +770,7 @@ local row 5 in region 2.</p>
 </tr>
 <tr class="row-odd"><td><p>Imaginary, <span class="math notranslate"><math xmlns="http://www.w3.org/1998/Math/MathML">
   <msub>
-    <mi>W</mi>
+    <mi>w</mi>
     <mn>4</mn>
   </msub>
 </math></span></p></td>
@@ -570,7 +790,7 @@ local row 5 in region 2.</p>
 </pre></div>
 </div>
 <p>The selected rows are <code class="docutils literal notranslate"><span class="pre">[1</span> <span class="pre">0</span> <span class="pre">-1</span> <span class="pre">0]</span></code> and <code class="docutils literal notranslate"><span class="pre">[0</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">-1]</span></code>. The
-<a class="reference internal" href="algorithm.html"><span class="std std-doc">B-ALADIN iteration</span></a> uses all eight signed mismatches
+<a class="reference internal" href="algorithm.html"><span class="std std-doc">BALADIN iteration</span></a> uses all eight signed mismatches
 to coordinate the regions.</p>
 </section>
 <section id="return-one-physical-solution">
@@ -613,8 +833,8 @@ the active angle bounds of equation (1e).</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="troubleshooting.html" class="btn btn-neutral float-left" title="Troubleshooting" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="algorithm.html" class="btn btn-neutral float-right" title="One B-ALADIN iteration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="testing.html" class="btn btn-neutral float-left" title="Check against centralized AC OPF" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="algorithm.html" class="btn btn-neutral float-right" title="One BALADIN iteration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
