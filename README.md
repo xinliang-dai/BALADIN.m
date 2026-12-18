@@ -1,4 +1,4 @@
-# BALADIN.m [![Documentation](https://img.shields.io/badge/docs-user%20guide-11665e?logo=readthedocs&logoColor=white)](https://xinliang-dai.github.io/BALADIN.m/) [![Benchmarks by number of regions](https://img.shields.io/badge/benchmarks-by%20region%20count-285785)](#benchmarks-by-number-of-regions)
+# BALADIN.m [![Documentation](https://img.shields.io/badge/docs-user%20guide-11665e?logo=readthedocs&logoColor=white)](https://xinliang-dai.github.io/BALADIN.m/) [![Benchmarks by number of regions](https://img.shields.io/badge/benchmarks-by%20region%20count-285785)](https://xinliang-dai.github.io/BALADIN.m/convergence.html)
 
 BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
 with Barrier ALADIN. The regional problems are solved in sequence.
@@ -117,7 +117,7 @@ the number of tie lines and one region label per bus in MATPOWER order.
 
 For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 50.
 
-[Run the benchmarks](docs/benchmarks.md) · [Test conditions and excluded cases](docs/convergence.md#test-conditions)
+[Run the benchmarks](docs/benchmarks.md) · [Test conditions and excluded cases](https://xinliang-dai.github.io/BALADIN.m/convergence.html#test-conditions)
 
 ## Third-party support
 
