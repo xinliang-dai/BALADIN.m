@@ -104,9 +104,9 @@
 <h1>Six AC OPF examples<a class="headerlink" href="#six-ac-opf-examples" title="Link to this heading"></a></h1>
 <p>Run <code class="docutils literal notranslate"><span class="pre">test_distopf('all')</span></code> to compare BALADIN with MIPS on one partition
 per network. The 70,000-bus case takes several minutes.</p>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="s">'src'</span><span class="p">)</span>
-<span class="n">setup_baladin</span><span class="p">;</span>
-<span class="n">test_distopf</span><span class="p">(</span><span class="s">'all'</span><span class="p">)</span>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="c">% Run from the BALADIN.m project root</span>
+<span class="n">setup_baladin</span>
+<span class="s">test_distopf('all')</span>
 </pre></div>
 </div>
 <p><a class="reference external" href="https://matpower.org/documentation/dev-manual/introduction.html">MIPS</a>

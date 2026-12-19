@@ -112,9 +112,9 @@ Each <a class="reference internal" href="partitions.html"><span class="std std-d
 those for which BALADIN failed.</p>
 <section id="test-the-partitions">
 <h2>Test the partitions<a class="headerlink" href="#test-the-partitions" title="Link to this heading"></a></h2>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="s">'src'</span><span class="p">)</span>
-<span class="n">setup_baladin</span><span class="p">;</span>
-<span class="n">report</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">benchmark_partitions</span><span class="p">(</span><span class="s">'case118'</span><span class="p">)</span>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="c">% Run from the BALADIN.m project root</span>
+<span class="n">setup_baladin</span>
+<span class="s">report</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">benchmark_partitions</span><span class="p">(</span><span class="s">'case118'</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>This tests both counts, 2 and 5. To select counts, pass a vector.</p>

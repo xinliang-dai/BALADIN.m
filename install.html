@@ -105,10 +105,10 @@
 <p>MATLAB and MATPOWER are required. <a class="reference external" href="https://matpower.org/about/get-started/">Install MATPOWER</a>
 before running BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
 The serial solver requires no additional MATLAB toolboxes.</p>
-<p>From the project root, set up BALADIN.m once per MATLAB session and
-run the nine-bus test.</p>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">addpath</span><span class="p">(</span><span class="s">'src'</span><span class="p">)</span>
-<span class="n">setup_baladin</span>
+<p>Set MATLAB’s current folder to the project root, where <code class="docutils literal notranslate"><span class="pre">setup_baladin.m</span></code>
+is located. Run <code class="docutils literal notranslate"><span class="pre">setup_baladin</span></code> once per MATLAB session. You can then
+run the solver and tests from any folder.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">setup_baladin</span>
 <span class="s">test_distopf</span>
 </pre></div>
 </div>
