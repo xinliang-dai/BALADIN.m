@@ -30,7 +30,7 @@ the original case.
 
 ```matlab
 % Run from the project root.
-addpath(fullfile(pwd,'src','app'))
+setup_baladin
 mpc = MatPowerCasefile('case9');
 flat = mpc.flat_start('unit');
 Ybus = flat.create_admittance_matrix();
@@ -64,7 +64,7 @@ generator outputs.
 assigning areas and after each change to the partition or network.
 
 ```matlab
-addpath(fullfile(pwd,'src','app'))
+setup_baladin
 net = splitMPC('case9');
 net = net.assign_bus_area([1 2 1 1 1 1 2 2 2]);
 net = net.split_mpc();
@@ -104,12 +104,14 @@ needed for a stand-alone power flow.
 ## Inspect the regional OPF before solving
 
 From the project root, build the constraints and derivatives of
-`test_9_rec.m` without starting BALADIN.
+`test_9_rec.m` without starting BALADIN. This example calls the model
+functions directly, so it adds the two folders that `run_distopf`
+normally adds during a solve.
 
 ```matlab
-app = fullfile(pwd,'src','app');
-opf = fullfile(app,'create_OPF');
-addpath(app,opf,fullfile(opf,'rectangular'))
+setup_baladin
+opf = fullfile(pwd,'src','app','create_OPF');
+addpath(opf,fullfile(opf,'rectangular'))
 mpcs = splitMPC('case9');
 mpcs = mpcs.assign_bus_area([1 2 1 1 1 1 2 2 2]);
 mpcs = mpcs.split_mpc();
@@ -222,7 +224,7 @@ labels follow the **input bus rows**. MATPOWER retains all 1,888 rows
 in this case, so the labels also match the internal bus order.
 
 ```matlab
-addpath(fullfile(pwd,'src','app'))
+setup_baladin
 rte = MatPowerCasefile('case1888rte');
 rte = rte.assign_bus_area('case1888rte.csv',20);
 net = splitMPC(rte);
@@ -235,7 +237,7 @@ When `ext2int` removes buses, read the labels in input order and select
 the in-service rows, as `run_distopf` does for saved partitions.
 
 ```matlab
-addpath(fullfile(pwd,'src','app'))
+setup_baladin
 raw = loadcase('case1354pegase');
 labels = MatPowerCasefile.read_partition('case1354pegase', size(raw.bus,1), 10);
 internal = ext2int(raw);

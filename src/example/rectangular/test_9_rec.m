@@ -12,7 +12,7 @@ src = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 app = fullfile(src, 'app');
 opf = fullfile(app, 'create_OPF');
 alg = fullfile(src, 'solver', 'BALADIN');
-addpath(src, app, opf, fullfile(opf,'rectangular'), alg, ...
+addpath(app, opf, fullfile(opf,'rectangular'), alg, ...
     fullfile(alg,'aux_func'), fullfile(alg,'option'), '-begin');
 
 %% Load the case and choose an initial voltage

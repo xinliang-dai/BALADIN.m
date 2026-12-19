@@ -35,7 +35,7 @@ jobs:
         with:
           release: R2025a
 
-      - name: Compare case9 with MIPS and run the full regression suite
+      - name: Run regression tests outside the project folder
         uses: matlab-actions/run-command@37b454c384483087929a3d652be474ba585a9659 # v2.4.1
         with:
           command: >-
@@ -43,7 +43,7 @@ jobs:
             assert(install_matpower(1, 0, 0));
             assert(strcmp(mpver, '8.1'));
             cd('baladin');
-            addpath('src');
             setup_baladin;
+            cd('..');
             test_distopf;
             test_baladin;

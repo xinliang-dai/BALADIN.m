@@ -2,7 +2,6 @@ function restore = setup_baladin()
 % setup_baladin - Add the BALADIN.m interface to the MATLAB path.
 %
 %   From the project root, run
-%     addpath('src')
 %     setup_baladin
 %     [results, flag] = run_distopf('case9', 2);
 %
@@ -11,13 +10,14 @@ function restore = setup_baladin()
 %
 % See also run_distopf, baladin_options, test_distopf.
 
-src = fileparts(mfilename('fullpath'));
+root = fileparts(mfilename('fullpath'));
+src = fullfile(root,'src');
 solver = fullfile(src,'solver','BALADIN');
 if nargout
     previous = path;
     restore = onCleanup(@() path(previous));
 end
 % The optional KaHIP class and the case readers share the app folder.
-addpath(src, fullfile(src,'app'), fullfile(src,'example'), ...
+addpath(root, fullfile(src,'app'), fullfile(src,'example'), ...
     fullfile(src,'test'), solver, fullfile(solver,'option'), '-begin');
 end

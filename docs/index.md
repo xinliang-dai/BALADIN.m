@@ -10,8 +10,7 @@ boundary voltages with Barrier ALADIN.
 BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
 
 ```matlab
-% Run from the BALADIN.m project root
-addpath('src')
+% Run once per MATLAB session from the BALADIN.m project root
 setup_baladin
 
 % Print every BALADIN iteration

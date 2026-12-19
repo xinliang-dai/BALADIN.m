@@ -23,7 +23,8 @@ follows the branch order of `case9`. Keep `docs/_build/` out of Git.
 
 ## Follow a solve through the source
 
-[setup_baladin](../src/setup_baladin.m) adds the solver, examples and tests to the MATLAB path.
+Run [setup_baladin](../setup_baladin.m) from the project root to add the
+solver, examples and tests to the MATLAB path for the current session.
 [run_distopf](../src/solver/BALADIN/run_distopf.m) loads the case and
 [solver settings](../src/solver/BALADIN/option/baladin_options.m).
 The driver adds the model and auxiliary folders for the duration of the call.

@@ -4,8 +4,8 @@ Run `test_distopf('all')` to compare BALADIN with MIPS on one partition
 per network. The 70,000-bus case takes several minutes.
 
 ```matlab
-addpath('src')
-setup_baladin;
+% Run from the BALADIN.m project root
+setup_baladin
 test_distopf('all')
 ```
 

@@ -7,8 +7,8 @@ those for which BALADIN failed.
 ## Test the partitions
 
 ```matlab
-addpath('src')
-setup_baladin;
+% Run from the BALADIN.m project root
+setup_baladin
 report = benchmark_partitions('case118')
 ```
 

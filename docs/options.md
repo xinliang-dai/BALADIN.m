@@ -54,8 +54,7 @@ The [physical checks](results.md) apply independently of the scaled stopping tes
 ## Read the iteration log
 
 ```matlab
-% Run from the BALADIN.m project root
-addpath('src')
+% Run once per MATLAB session from the BALADIN.m project root
 setup_baladin
 
 % Print every BALADIN iteration

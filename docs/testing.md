@@ -3,7 +3,6 @@
 From the project root, run the nine-bus test.
 
 ```matlab
-addpath('src')
 setup_baladin
 test_distopf
 ```

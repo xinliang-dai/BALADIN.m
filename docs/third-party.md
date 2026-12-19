@@ -20,7 +20,7 @@ The `KAFFPA` environment variable can point to a specific executable.
 ## Generate a partition
 
 ```matlab
-addpath('src')
+% Run from the BALADIN.m project root
 setup_baladin
 test_kahip
 [region, ties, row] = KaHIP.partition('case118', 5);

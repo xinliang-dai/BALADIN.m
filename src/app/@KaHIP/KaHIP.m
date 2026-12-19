@@ -1,10 +1,10 @@
 classdef KaHIP
     % KaHIP - Partition a MATPOWER network with the serial KaFFPa program.
     %
-    %   addpath('src')
-    %   setup_baladin
-    %   [region,ties,row] = KaHIP.partition('case118',5);
-    %   [results, flag] = run_distopf('case118',region,struct('start','case'));
+    %   From the project root, run
+    %     setup_baladin
+    %     [region,ties,row] = KaHIP.partition('case118',5);
+    %     [results, flag] = run_distopf('case118',region,struct('start','case'));
     %
     %   Only partition generation needs KaFFPa. Reading a saved CSV and
     %   inspecting the weighted network both work without the executable.
