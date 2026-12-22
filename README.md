@@ -31,6 +31,10 @@ the solver converged and the network passed its checks.
 [Read the results](docs/results.md) or get help with
 [setup](docs/install.md) and [solver errors](docs/troubleshooting.md).
 
+Next, [lower a line limit in case9](docs/line-limit.md) and see why
+generation cost rises. Run `example_case9_line_limit` after setup to
+compare the two solutions.
+
 <details>
 <summary>Show the solver iterations</summary>
 

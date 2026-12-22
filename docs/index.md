@@ -27,6 +27,9 @@ Expect **Generation cost 5296.69**. The example prints the cost only if
 the solver converged and the network passed its checks. If the example
 stops, read the message and see [troubleshooting](troubleshooting.md).
 
+Next, [lower a line limit in case9](line-limit.md) and see how much
+more power the generator at bus 2 supplies.
+
 [Read the results](results.md) or [see the iteration log](options.md#read-the-iteration-log).
 Run `test_distopf` to compare costs with MATPOWER’s MIPS solver.
 For larger cases, try the [six examples](examples.md) or see the
@@ -39,6 +42,7 @@ For larger cases, try the [six examples](examples.md) or see the
 :maxdepth: 1
 
 install
+line-limit
 examples
 partitions
 options
