@@ -74,15 +74,14 @@ The [physical checks](results.md) apply independently of the scaled stopping tes
 
 ## Read the iteration log
 
+Run this example from the folder containing `setup_baladin.m`.
+
 ```matlab
-% Run once per MATLAB session from the BALADIN.m project root
-setup_baladin
+setup_baladin   % Run once per MATLAB session
 
-% Print every BALADIN iteration
-opt = struct('print_level', 5);
-
-% Solve case9 with the saved two-region partition
-[results, flag] = run_distopf('case9', 2, opt);
+opt = struct('print_level', 5);                  % Show every iteration
+[results, flag] = run_distopf('case9', 2, opt);  % Solve case9 with two regions
+assert(flag, results.baladin.message)            % Stop if the checks fail
 ```
 
 Set `print_level` to `0` for a silent solve, `1` for the final summary

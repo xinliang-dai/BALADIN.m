@@ -7,24 +7,23 @@ and uses Barrier ALADIN to coordinate their boundary voltages.
 ## Solve the nine-bus case
 
 With [MATPOWER installed](https://matpower.org/about/get-started/), open the
-folder containing `setup_baladin.m` in MATLAB. Run this once per session.
+folder containing `setup_baladin.m` in MATLAB.
 
 ```matlab
-setup_baladin
+setup_baladin   % Run once per MATLAB session
 ```
 
-The `2` below selects the saved split of `case9` into two regions.
-Two lines connect the regions, one between buses 6 and 7 and one between buses 9 and 4.
+In `case9`, two lines connect the regions, one between buses 6 and 7
+and one between buses 9 and 4.
 
 ```matlab
-opt = struct('print_level', 0);
-[results, flag] = run_distopf('case9', 2, opt);
-assert(flag, results.baladin.message)
-fprintf('Generation cost %.5E\n', results.f)
+opt = struct('print_level', 5);                  % Show every iteration
+[results, flag] = run_distopf('case9', 2, opt);  % Solve case9 with two regions
+assert(flag, results.baladin.message)            % Stop if the checks fail
 ```
 
-Expect **Generation cost 5.29669E+03**. The example prints the cost only if
-the solver converged and the network passed its checks. If the example
+Expect **12 iterations** and a generation cost of **5.29669E+03**.
+`results.f` holds the full cost before rounding. If the example
 stops, read the message and see [troubleshooting](troubleshooting.md).
 
 Next, [lower a line limit in case9](line-limit.md) and see how much

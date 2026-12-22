@@ -11,29 +11,22 @@ We tested MATLAB R2025a with MATPOWER 8.1. The examples already assign each
 bus to a region. You can use [KaHIP](https://xinliang-dai.github.io/BALADIN.m/third-party.html#generate-a-partition)
 to create new assignments.
 
-In MATLAB, open the folder containing `setup_baladin.m` and run this once per session.
+In MATLAB, open the folder containing `setup_baladin.m`.
 
 ```matlab
-setup_baladin
+setup_baladin   % Run once per MATLAB session
 ```
 
 Solve the nine-bus example with [`run_distopf`](https://xinliang-dai.github.io/BALADIN.m/run_distopf.html).
-The `2` selects the saved split into two regions.
 
 ```matlab
-opt = struct('print_level', 0);
-[results, flag] = run_distopf('case9', 2, opt);
-assert(flag, results.baladin.message)
-fprintf('Generation cost %.5E\n', results.f)
+opt = struct('print_level', 5);                  % Show every iteration
+[results, flag] = run_distopf('case9', 2, opt);  % Solve case9 with two regions
+assert(flag, results.baladin.message)            % Stop if the checks fail
 ```
 
 <details>
 <summary>Show the solver iterations</summary>
-
-```matlab
-opt = struct('print_level', 5);
-[results, flag] = run_distopf('case9', 2, opt);
-```
 
 ```text
 iter          cost     inf_pr     inf_du  log(mu)   alpha_du   alpha_pr max_local
@@ -61,8 +54,8 @@ explains each column. This log and the comparison below come from separate runs.
 
 </details>
 
-Expect **Generation cost 5.29669E+03**. The example prints the cost only if
-the solver converged and the network passed its checks.
+Expect **12 iterations** and a generation cost of **5.29669E+03**.
+`results.f` holds the full cost before rounding.
 [Read the results](https://xinliang-dai.github.io/BALADIN.m/results.html#dispatch-voltages-and-flows)
 or get help with [setup](https://xinliang-dai.github.io/BALADIN.m/install.html)
 and [solver errors](https://xinliang-dai.github.io/BALADIN.m/troubleshooting.html#input-and-numerical-errors).
