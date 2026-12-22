@@ -5,9 +5,8 @@ between buses 6 and 7 from 150 to 20 MVA? Change only this line
 (**branch 5** in MATPOWER). Keep demand and the two regions fixed.
 
 After [setup](install.md), run `example_case9_line_limit` to print the
-comparison. If you have the original v1 download, use the
-[MATLAB script](../src/example/example_case9_line_limit.m) or follow the
-steps below in one session.
+comparison. You can also [download the MATLAB script](../src/example/example_case9_line_limit.m)
+or follow the steps below in one session.
 
 ![Branch 5 connects bus 6 in region 1 to bus 7 in region 2. Branch 9 is the other line between the regions.](figures/case9-partition.svg)
 

@@ -1,6 +1,7 @@
 # BALADIN.m [![Documentation](https://img.shields.io/badge/docs-user%20guide-11665e?logo=readthedocs&logoColor=white)](https://xinliang-dai.github.io/BALADIN.m/) [![Benchmarks by number of regions](https://img.shields.io/badge/benchmarks-by%20region%20count-285785)](https://xinliang-dai.github.io/BALADIN.m/convergence.html)
 
-BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
+BALADIN.m [v1.1](https://xinliang-dai.github.io/BALADIN.m/release-notes.html)
+extends MATPOWER to solve distributed AC optimal power flow
 with Barrier ALADIN. This release solves the regions one at a time.
 The paper used a parallel implementation. See
 [how to read the times](https://xinliang-dai.github.io/BALADIN.m/results.html#computing-times).
@@ -12,13 +13,11 @@ We tested MATLAB R2025a with MATPOWER 8.1. The examples already assign each
 bus to a region. You can use [KaHIP](https://xinliang-dai.github.io/BALADIN.m/third-party.html#generate-a-partition)
 to create new assignments.
 
-In MATLAB, set **Current Folder** to the folder containing `README.md` and `src`.
-Run the command for your copy once per MATLAB session.
+In MATLAB, open the folder containing `setup_baladin.m` and run this once per session.
 
-| Location of the setup file | Command |
-| --- | --- |
-| `setup_baladin.m` next to `README.md` (current version) | `setup_baladin` |
-| `src/setup_baladin.m` (v1 download) | `addpath('src'); setup_baladin` |
+```matlab
+setup_baladin
+```
 
 Solve the nine-bus example with [`run_distopf`](https://xinliang-dai.github.io/BALADIN.m/run_distopf.html).
 The `2` selects the saved split into two regions.
@@ -70,7 +69,7 @@ the solver converged and the network passed its checks.
 or get help with [setup](https://xinliang-dai.github.io/BALADIN.m/install.html)
 and [solver errors](https://xinliang-dai.github.io/BALADIN.m/troubleshooting.html#input-and-numerical-errors).
 
-Next, [lower a line limit in case9](docs/line-limit.md) and see why
+Next, [lower a line limit in case9](https://xinliang-dai.github.io/BALADIN.m/line-limit.html) and see why
 generation cost rises. Run `example_case9_line_limit` after setup to
 compare the two solutions.
 

@@ -1,19 +1,19 @@
 # Distributed AC optimal power flow
 
-BALADIN.m extends [MATPOWER](https://matpower.org/) to solve distributed
+BALADIN.m [v1.1](release-notes.md) extends [MATPOWER](https://matpower.org/) to solve distributed
 AC optimal power flow. This release solves the regions one at a time
 and uses Barrier ALADIN to coordinate their boundary voltages.
 
 ## Solve the nine-bus case
 
-With [MATPOWER installed](https://matpower.org/about/get-started/), open
-the folder containing `README.md` and `src` in MATLAB.
-Run [setup](install.md) once per session.
+With [MATPOWER installed](https://matpower.org/about/get-started/), open the
+folder containing `setup_baladin.m` in MATLAB. Run this once per session.
 
-- If `setup_baladin.m` is next to `README.md`, run `setup_baladin`.
-- If it is inside `src` (v1), run `addpath('src'); setup_baladin`.
+```matlab
+setup_baladin
+```
 
-The `2` selects the saved split of `case9` into two regions.
+The `2` below selects the saved split of `case9` into two regions.
 Two lines connect the regions, one between buses 6 and 7 and one between buses 9 and 4.
 
 ```matlab
@@ -48,6 +48,7 @@ partitions
 options
 results
 troubleshooting
+release-notes
 ```
 
 ```{toctree}

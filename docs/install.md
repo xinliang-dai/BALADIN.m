@@ -7,15 +7,13 @@ additional MATLAB toolboxes. They include the [region assignments](partitions.md
 
 ## Set up BALADIN.m
 
-Download [BALADIN.m](https://github.com/xinliang-dai/BALADIN.m) and unzip it,
-or use your existing copy. In MATLAB, set **Current Folder** to the folder
-containing `README.md` and `src`. From there, run the command for your copy
-once per MATLAB session.
+Download [BALADIN.m v1.1](https://github.com/xinliang-dai/BALADIN.m/releases/tag/v1.1)
+and unzip it, or use your existing copy. In MATLAB, open the folder
+containing `setup_baladin.m` and run this once per session.
 
-| Location of the setup file | Command |
-| --- | --- |
-| `setup_baladin.m` next to `README.md` (current version) | `setup_baladin` |
-| `src/setup_baladin.m` (v1 download) | `addpath('src'); setup_baladin` |
+```matlab
+setup_baladin
+```
 
 ## Check the installation
 
