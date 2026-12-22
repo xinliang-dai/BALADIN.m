@@ -36,8 +36,9 @@ function report = test_baladin(print_level)
 %     et_matpower      Elapsed seconds reported by MATPOWER runopf, including
 %                      case loading, model setup, MIPS and result conversion.
 %
-%   Differences between feasible solutions are allowed. Failed solves,
-%   nonfinite results and failed feasibility checks stop the test.
+%   Both starts and two modified case9 examples must match the MIPS
+%   cost to df <= 1e-5. Three one-iteration case9 runs check the reported
+%   voltage, generator and line violations against the input limits.
 %
 % See also setup_baladin, run_distopf, baladin_options, runopf.
 
@@ -51,6 +52,7 @@ if print_level > 0, print_benchmarks(summary); end
 areas = baseline.baladin.region;
 quiet = baladin_options('print_level',0);
 check_limits(areas,baseline.f,quiet);
+check_violated_limits(areas);
 check_numbering(baseline,quiet);
 check_partitions(baseline,quiet);
 check_region_counts();
@@ -61,7 +63,7 @@ check_print_level();
 check_models(baseline);
 
 if print_level > 0
-    fprintf('Completed %d cases from both starts, case and derivative checks, and edge cases.\n', height(summary));
+    fprintf('Completed %d cases from both starts, cost and limit checks, derivatives and edge cases.\n', height(summary));
 end
 if nargout, report = summary; end
 end
@@ -177,7 +179,49 @@ function results = check_modified_case(mpc,areas,opt,label)
 % A changed limit needs a fresh MIPS reference for that same network.
 [results, flag] = run_distopf(mpc,areas,opt);
 assert(flag == results.success);
-compare_solution(results,run_reference(mpc,opt),label);
+compare_solution(results,run_reference(mpc,opt),[label ' (' opt.start ' start)']);
+end
+
+function check_violated_limits(areas)
+% Stop early so each changed limit has a measurable violation. Use the
+% original input limits and the returned state to check the reported value.
+define_constants;
+base = loadcase('case9');
+opt = struct('start','case','print_level',0,'max_iter',1);
+
+m = base;
+m.bus(5,[VMIN VMAX]) = [1.070 1.071];
+[r,flag] = run_distopf(m,areas,opt);
+v = r.bus(:,VM);
+excess = max([m.bus(:,VMIN)-v; v-m.bus(:,VMAX)]);
+check_excess(r,flag,'voltage_pu',excess);
+
+m = base;
+m.gen(2,[PMIN PMAX]) = [79 80];
+[r,flag] = run_distopf(m,areas,opt);
+power = r.gen(:,[PG QG]);
+excess = max([m.gen(:,[PMIN QMIN])-power; power-m.gen(:,[PMAX QMAX])],[],'all');
+check_excess(r,flag,'generation_mva',excess);
+
+m = base;
+m.branch(5,RATE_A) = 1;
+[r,flag] = run_distopf(m,areas,opt);
+% Recompute power at both ends from the bus voltages, then convert to MVA.
+[Sf,St] = check_reconstruction(r);
+rate = m.branch(:,RATE_A);
+flow = m.baseMVA * max(abs(Sf),abs(St));
+excess = max(flow(rate>0)-rate(rate>0));
+check_excess(r,flag,'flow_mva',excess);
+end
+
+function check_excess(r,flag,field,expected)
+assert(~flag && ~r.success && r.baladin.iterations == 1, ...
+    'case9 %s expected a rejected first iteration.',field);
+assert(isfinite(expected) && expected > 1e-8, ...
+    'case9 did not produce a measurable %s violation.',field);
+actual = r.baladin.checks.(field);
+assert(abs(actual-expected) <= 1e-8, ...
+    'case9 %s reported %.10g, expected %.10g.',field,actual,expected);
 end
 
 function [m,ids] = relabel_buses(m)
@@ -228,10 +272,8 @@ for group = {[ones(6,1); 2*ones(3,1)], (1:9)'}
     [results, flag] = run_distopf('case9', group{1}, quiet);
     assert(flag == results.success);
     % An explicit partition must override the named default exactly.
-    % Use the benchmark's relative cost gap for the two feasible solves.
     assert(isequal(results.baladin.region, group{1}), 'Custom partition was replaced.');
-    df = compare_solution(results, baseline, 'case9 (custom partition)');
-    assert(df <= quiet.tol, 'Custom partition relative cost gap %.2E.', df);
+    compare_solution(results, baseline, 'case9 (custom partition)', quiet.tol);
 end
 end
 
@@ -420,8 +462,10 @@ assert(viol <= opt.feasibility_tol, ...
     '%d-bus MIPS violation %.2E exceeds %.2E p.u.', size(ref.bus,1), viol, opt.feasibility_tol);
 end
 
-function df = compare_solution(r, ref, label)
-% Compare the distributed solution with the supplied feasible reference.
+function df = compare_solution(r, ref, label, cost_tol)
+% Match test_distopf on the MIPS examples. Custom partitions use a
+% tighter tolerance against the original BALADIN solution.
+if nargin < 4, cost_tol = 1e-5; end
 define_constants;
 assert(r.success, '%s BALADIN.m failed. %s', label, r.baladin.message);
 check_timing(r);
@@ -434,22 +478,21 @@ assert(abs(r.f - r.baladin.history(end,1)) < 1e-7, 'Cost accounting mismatch.');
 assert(r.baladin.viol <= r.baladin.feasibility_tol, ...
     '%s viol %.2E exceeds %.2E p.u.', label, r.baladin.viol, r.baladin.feasibility_tol);
 
-% Two feasible AC OPF solutions can have nearly identical costs but
-% different dispatches. Report df and check that the differences are
-% finite without imposing a tolerance on the distance between solutions.
+% Compare costs without requiring identical generator dispatches.
 df = abs(r.f - ref.f);
 if ref.f ~= 0
     df = df / abs(ref.f);
 end
 check_finite(label, 'df', df);
+assert(df <= cost_tol, '%s cost difference df %.6g exceeds %.6g.',label,df,cost_tol);
 check_finite(label, 'bus voltage', r.bus(:,[VM VA])-ref.bus(:,[VM VA]));
 check_finite(label, 'generator output', r.gen(:,[PG QG])-ref.gen(:,[PG QG]));
 check_finite(label, 'branch flow', r.branch(:,[PF QF PT QT])-ref.branch(:,[PF QF PT QT]));
 end
 
-function check_reconstruction(r)
+function [Sf,St] = check_reconstruction(r)
 % Start from the published external tables. Rebuild the branch powers
-% and bus mismatch independently, including both ends of every tie line.
+% and bus mismatch independently. Sf and St are in per unit.
 define_constants;
 m = ext2int(r);
 V = m.bus(:,VM).*exp(1j*deg2rad(m.bus(:,VA)));
