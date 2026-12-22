@@ -6,18 +6,23 @@ function report = test_distopf(name,counts)
 %   test_distopf('all')                  Run the six README examples.
 %   report = test_distopf('case118')     Return the numerical results.
 %
-%   Each row gives the objective and maximum violation in p.u. for both
-%   solvers. MIPS runs once per network. Check mips_passed before using
-%   its objective, since the final violation may exceed the limit.
+%   The screen shows a status for each solver. The returned table keeps
+%   one row per partition. df is NaN unless both solvers passed.
+%   MIPS runs once per network. A failed check can still have a cost.
+%   Call the solvers directly to see repeated singular matrix warnings.
 %   'all' also prints iteration counts and times in seconds. Parallel
 %   time is an estimate from the sequential BALADIN run.
 %
 % See also run_distopf, benchmark_partitions, test_baladin.
 
 restore = setup_baladin(); %#ok<NASGU>
+% A failing partition can produce hundreds of identical matrix warnings.
+% Limit this change to the comparison and restore both settings on error.
+near = warning('off','MATLAB:nearlySingularMatrix');
+singular = warning('off','MATLAB:singularMatrix');
+restore_warnings = onCleanup(@() warning([near singular]));
 if nargin == 0
     comparison = compare_mips_baladin('case9',2);
-    check_case9(comparison);
 elseif strcmpi(name,'all')
     if nargin > 1
         error('baladin:region','Specify a case name to select region counts.');
@@ -36,11 +41,13 @@ if nargout == 0
 else
     report = comparison;
 end
+if nargin == 0, check_case9(comparison); end
 end
 
 function check_case9(row)
 % Keep the nine-bus comparison as a quick regression test.
-assert(row.baladin_passed && row.mips_passed,'The case9 comparison failed.')
+assert(row.baladin_passed && row.mips_passed, ...
+    'case9 failed. BALADIN %s, MIPS %s.',row.baladin_status,row.mips_status)
 assert(row.regions == 2 && row.tie_lines == 2)
 assert(row.df <= 1e-5,'The two case9 generation costs disagree.')
 end
@@ -57,16 +64,6 @@ rows = [
 ];
 end
 
-function print_comparison(rows)
-fmt = '%-16s %7s %15s %13s %15s %13s\n';
-fprintf(fmt,'Case','Regions','BALADIN obj.','Viol. (p.u.)','MIPS obj.','Viol. (p.u.)')
-for i = 1:height(rows)
-    [obj,viol] = format_solution(rows.baladin_cost(i),rows.baladin_viol(i));
-    [ref,ref_viol] = format_solution(rows.mips_cost(i),rows.mips_viol(i));
-    fprintf(fmt,rows.case_name(i),num2str(rows.regions(i)),obj,viol,ref,ref_viol)
-end
-end
-
 function print_times(rows)
 % BALADIN sums the regional and coordination work. MATPOWER reports
 % the elapsed time of runopf, including its model and result processing.
@@ -77,15 +74,5 @@ for i = 1:height(rows)
         rows.case_name(i),rows.regions(i),rows.baladin_iterations(i), ...
         rows.baladin_serial_s(i),rows.baladin_parallel_est_s(i), ...
         rows.mips_iterations(i),rows.mips_time_s(i))
-end
-end
-
-function [obj,viol] = format_solution(cost,violation)
-if isfinite(cost)
-    obj = sprintf('%.4f',cost);
-    viol = sprintf('%.2e',violation);
-else
-    obj = '✗';
-    viol = '✗';
 end
 end

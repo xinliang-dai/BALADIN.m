@@ -84,9 +84,13 @@ test_distopf('case118')   % Compare all saved partitions of case118
 To reproduce all six rows below, run `test_distopf('all')`. The 70,000-bus
 case can take several minutes.
 
-**Obj.** is the generation cost. **Viol.** is the maximum constraint
-violation in p.u. We check convergence and apply the `5E-05` p.u.
-feasibility limit before rounding.
+Read **Status** before comparing costs. **Passed** means the solver
+converged and the network passed its checks. **Failed check** means the
+solver converged but the result failed a final check. MATLAB shows a cost gap
+only when both solvers pass. See [how to read the comparison](docs/benchmarks.md#compare-with-mips).
+
+In the summary below, **Obj.** is generation cost and **Viol.** is the
+largest violation in per unit. The limit is `5e-5` before rounding.
 
 | Case | Regions | BALADIN obj. | BALADIN viol. | MIPS obj. | MIPS viol. |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -94,11 +98,12 @@ feasibility limit before rounding.
 | [case118](src/example/example_case118.m) | 5 | 1.29661E+05 | 8E-06 | 1.29661E+05 | 5E-07 |
 | [case300](src/example/example_case300.m) | 10 | 7.19725E+05 | 7E-07 | 7.19725E+05 | 3E-06 |
 | [case3375wp](src/example/example_case3375wp.m) | 20 | 7.41208E+06 | 2E-07 | 7.41207E+06 | 1E-07 |
-| [case13659pegase](src/example/example_case13659pegase.m) | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 | 8E-05 |
-| [case_ACTIVSg70k](src/example/example_case_ACTIVSg70k.m) | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | – |
+| [case13659pegase](src/example/example_case13659pegase.m) | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
+| [case_ACTIVSg70k](src/example/example_case_ACTIVSg70k.m) | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | 1.68E-01 |
 
-MIPS converged on `case13659pegase`, but its violation exceeded the
-feasibility limit. The table shows the objective it returned.
+On `case13659pegase`, the MIPS violation exceeded the limit. Exclude that
+cost from comparisons. On `case_ACTIVSg70k`, the table shows the last
+violation measured when MIPS stopped.
 
 ## Benchmarks by number of regions
 

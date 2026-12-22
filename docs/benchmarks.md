@@ -18,6 +18,9 @@ This tests both counts, 2 and 5. To select counts, pass a vector.
 report = benchmark_partitions('case1354pegase', [5 10])
 ```
 
+`report.outcome` gives the result for each partition. Read `report.status`
+for the full BALADIN message, including any numerical error.
+
 ## Compare with MIPS
 
 Pass a case name to compare every saved partition. MIPS runs once
@@ -27,18 +30,45 @@ from the same case voltages and generator dispatch.
 test_distopf('case118')
 ```
 
+Read **Status** first. MATLAB prints one BALADIN row per region count and
+one MIPS row for the whole network. **Iter/limit** shows how many iterations
+the solver used and how many it was allowed.
+
+| Status | What it means |
+| --- | --- |
+| Passed | The solver converged and the network passed its checks. |
+| Failed check | The solver converged, but the result failed a final check. Exclude its cost from comparisons. |
+| Iteration limit | The solver used all its iterations without converging. |
+| Numerical failure | A numerical problem stopped the solve. A dash marks a missing value. |
+| Did not converge | MIPS stopped without a more specific reason. |
+
+The final check uses the full value before rounding. For example, on
+`case13659pegase` with 40 regions, MIPS returned a cost of 386117.4577.
+Its violation of `8.23e-5` p.u. exceeds `5e-5`, so the cost gap is blank.
+
 For large networks, select one count or a vector of counts. Request an
 output to keep the numerical results.
 
 ```matlab
-report = test_distopf('case9241pegase', 50);
+report = test_distopf('case13659pegase', 40);
+report(:, {'baladin_status','mips_status','mips_viol','df'})
 ```
 
-The columns `baladin_cost` and `mips_cost` give the objectives.
-`baladin_viol` and `mips_viol` give the maximum violations in p.u.
-MIPS retains the objective and violation when it converges, even if
-`mips_passed` is false. The relative cost difference `df` is available
-only when both solutions pass the final check.
+The returned table has one row per partition. `baladin_passed` and
+`mips_passed` must both be true to compare `baladin_cost` and `mips_cost`.
+The cost gap `df` is the absolute cost difference divided by the absolute
+MIPS cost. If the reference is zero, it is the absolute difference.
+A blank gap on screen is `NaN` in the table.
+
+`baladin_viol` and `mips_viol` keep measured violations even on failed runs.
+`baladin_message` gives the original BALADIN message. For the full MATLAB
+matrix warnings, call `compare_mips_baladin` directly. `test_distopf` hides
+repeated warnings about singular and nearly singular matrices during the
+comparison and restores your settings afterward.
+
+The two solvers share the starting voltages (`start`), iteration limit
+(`max_iter`) and final tolerance (`feasibility_tol`). See
+[solver settings](options.md#compare-two-starts) for individual runs.
 
 The report includes `baladin_iterations` and `mips_iterations`.
 `baladin_serial_s` sums regional and coordination times.

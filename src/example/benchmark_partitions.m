@@ -6,6 +6,7 @@ function report = benchmark_partitions(name,counts)
 %   Omit counts to test every row of the case CSV. The case voltages,
 %   stopping tolerance and final checks are the same as in run_distopf.
 %   Keep failed runs in the table so every requested count is accounted for.
+%   outcome gives the short result and status keeps the solver message.
 %
 % See also test_distopf, run_distopf.
 
@@ -31,11 +32,12 @@ function row = test_count(name,k)
 row = struct('case_name',string(name),'regions',k,'passed',false, ...
     'tie_lines',NaN,'iterations',NaN,'serial_s',NaN,'parallel_est_s',NaN, ...
     'cost',NaN,'viol_pu',NaN, ...
-    'status',"Numerical failure");
+    'status',"",'outcome',"Numerical failure");
 try
     [results, flag] = run_distopf(name,k,struct('print_level',0));
 catch err
     if ~strcmp(err.identifier,'baladin:numerical'), rethrow(err); end
+    row.status = string(err.message);
     return
 end
 row.passed = flag;
@@ -46,5 +48,12 @@ row.serial_s = results.et;
 row.parallel_est_s = results.baladin.et.parallel_estimate;
 row.viol_pu = results.baladin.viol;
 row.status = string(results.baladin.message);
-if flag, row.cost = results.f; end
+if flag
+    row.outcome = "Passed";
+    row.cost = results.f;
+elseif results.baladin.converged
+    row.outcome = "Failed check";
+else
+    row.outcome = "Iteration limit";
+end
 end

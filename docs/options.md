@@ -27,6 +27,27 @@ supply `opt.start`. Other calls default to `'flat'`. To reproduce the
 [convergence table](convergence.md), pass the case name and region
 count directly, for example `[results, flag] = run_distopf('case118', 5);`.
 
+### Why two quiet runs can differ
+
+`struct('print_level', 0)` changes only printing. The driver still chooses
+the start and iteration limit from the inputs. The `baladin_options` helper
+fills in every field, including `start = 'flat'` and `max_iter = 200`.
+
+```matlab
+a = struct('print_level', 0);
+b = baladin_options('print_level', 0);
+[ra, ok] = run_distopf('case1354pegase', 10, a);
+assert(ok, ra.baladin.message)
+[rb, ok] = run_distopf('case1354pegase', 10, b);
+assert(ok, rb.baladin.message)
+[ra.baladin.iterations, ra.baladin.max_iter]
+[rb.baladin.iterations, rb.baladin.max_iter]
+```
+
+In our run, the first call used case voltages and 28 of 500 iterations.
+The second used flat voltages and 33 of 200. Both passed. To repeat an
+experiment, set `start` and `max_iter` explicitly in both calls.
+
 ## Stopping and feasibility
 
 | Parameter | Default | Meaning |

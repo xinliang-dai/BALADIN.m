@@ -14,9 +14,10 @@ is MATPOWER’s default AC OPF solver. BALADIN and MIPS both use MATLAB’s
 [backslash operator](https://matpower.org/doc/mips/functions/mplinsolve.html)
 (`\`) as the default linear solver.
 
-**Obj.** is the generation cost. **Viol.** is the maximum constraint
-violation in p.u. We check convergence and apply the `5E-05` p.u.
-feasibility limit before rounding.
+The MATLAB output shows [each solver’s status](benchmarks.md#compare-with-mips).
+Compare costs only when both solvers pass. In this summary, **Obj.** is
+generation cost and **Viol.** is the largest violation in per unit.
+The limit is `5e-5` before rounding.
 
 | MATLAB script | Regions | BALADIN obj. | BALADIN viol. | MIPS obj. | MIPS viol. |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -24,16 +25,17 @@ feasibility limit before rounding.
 | `example_case118` | 5 | 1.29661E+05 | 8E-06 | 1.29661E+05 | 5E-07 |
 | `example_case300` | 10 | 7.19725E+05 | 7E-07 | 7.19725E+05 | 3E-06 |
 | `example_case3375wp` | 20 | 7.41208E+06 | 2E-07 | 7.41207E+06 | 1E-07 |
-| `example_case13659pegase` | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 | 8E-05 |
-| `example_case_ACTIVSg70k` | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | – |
+| `example_case13659pegase` | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
+| `example_case_ACTIVSg70k` | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | 1.68E-01 |
 
 MIPS converged after 44 iterations on `case13659pegase` but failed the
 final feasibility check. On `case_ACTIVSg70k`, it stopped at iteration 38
-with a numerical failure.
+with a numerical failure. The table shows its last measured violation.
 See the [test conditions](convergence.md#test-conditions) and
 [results for all saved region counts](convergence.md).
 
-The second table shows both iteration counts and times in seconds.
+In MATLAB, `test_distopf('all')` prints a second table with iteration
+counts and times in seconds.
 BALADIN reports sequential time and an [estimate for parallel execution](results.md#computing-times).
 The MIPS column gives the elapsed time reported by `runopf`.
 

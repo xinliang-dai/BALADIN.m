@@ -1,9 +1,10 @@
-function [ref,flag,viol] = mips_reference(name)
+function [ref,flag,viol,settings] = mips_reference(name)
 % mips_reference - Solve the centralized AC OPF from the same case voltages.
 %   [ref,flag,viol] = mips_reference('case118');
 %
 %   flag requires both MIPS success and a feasible network. viol is the
 %   largest per-unit violation for the cases in the partition benchmark.
+%   settings records the start and limits shared by the two solvers.
 %
 % See also runopf, run_distopf, compare_mips_baladin.
 
@@ -15,6 +16,8 @@ mpc.bus(:,VA) = mpc.bus(:,VA) - mpc.bus(mpc.bus(:,BUS_TYPE)==REF,VA);
 mpc.gen(:,VG) = mpc.bus(row,VM);
 opt = baladin_options();
 if nnz(mpc.bus(:,BUS_TYPE)~=NONE)>1000, opt.max_iter = 500; end
+settings = struct('start',"case",'max_iter',opt.max_iter, ...
+    'feasibility_tol',opt.feasibility_tol);
 mp = mpoption('opf.ac.solver','MIPS','opf.start',2,'opf.use_vg',0, ...
     'out.all',0,'verbose',0,'opf.violation',opt.feasibility_tol, ...
     'mips.linsolver','\','mips.sigma',0.1,'mips.max_it',opt.max_iter, ...

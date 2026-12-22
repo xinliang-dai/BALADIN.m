@@ -46,7 +46,7 @@ if nargin < 1, print_level = 1; end
 % Restore the caller's search path when the tests finish.
 restore = setup_baladin(); %#ok<NASGU>
 [summary,baseline] = check_benchmarks(print_level);
-if print_level > 0, print_benchmarks(summary); end
+if print_level > 0, print_benchmarks(summary,baseline.baladin); end
 
 % Test the public driver before adding the internal OPF model folders.
 areas = baseline.baladin.region;
@@ -57,6 +57,7 @@ check_numbering(baseline,quiet);
 check_partitions(baseline,quiet);
 check_region_counts();
 check_feasibility_tolerance();
+check_comparison();
 check_iteration_limit(areas);
 check_invalid_inputs(areas);
 check_print_level();
@@ -95,6 +96,7 @@ assert(flag && results.success,'%s failed. %s',name,results.baladin.message);
 flat = results;
 d = flat.baladin;
 assert(d.feasibility_tol == 5e-5,'Unexpected default feasibility tolerance.');
+assert(d.max_iter == 200,'Unexpected iteration limit for full options.');
 assert(d.regions == expected);
 if ismember(name,{'case57','case118','case300','case1354pegase'})
     check_saved_partition(name,d);
@@ -147,8 +149,10 @@ data = rows(rows(:,1)==regions,:);
 assert(isrow(data),'Expected one %d-region assignment for %s.',regions,name);
 end
 
-function print_benchmarks(report)
+function print_benchmarks(report,settings)
 % Keep full precision in report. Round only the Command Window display.
+fprintf('BALADIN flat start  |  Iteration limit %d  |  Violation limit %.3g p.u.\n', ...
+    settings.max_iter,settings.feasibility_tol);
 fprintf('%-15s %7s %6s %14s %12s %10s %12s %10s %13s %12s\n', ...
     'case','regions','iters','BALADIN.m cost','MIPS cost','df','viol (p.u.)', ...
     'et (s)','par. est. (s)','MATPOWER (s)');
@@ -322,11 +326,47 @@ opt = struct('print_level',0);
 d = results.baladin;
 assert(flag && results.success && d.converged && d.viol <= d.feasibility_tol);
 
+% Equality is accepted, even at the full precision of the measured value.
+opt.feasibility_tol = d.viol;
+[same, flag] = run_distopf('case118',5,opt);
+assert(flag && same.baladin.viol == opt.feasibility_tol);
+
 opt.feasibility_tol = 5e-6;
 [results, flag] = run_distopf('case118',5,opt);
 assert(~flag && ~results.success && results.baladin.converged);
 assert(d.viol > opt.feasibility_tol && d.viol == results.baladin.viol);
 assert(isequaln(d.history,results.baladin.history));
+end
+
+function check_comparison()
+% A returned table should be silent and preserve both solver decisions.
+before = warning;
+[text,row] = evalc('test_distopf();');
+assert(isempty(text) && isequal(before,warning));
+must_reject(@() test_distopf('all',2),'baladin:region');
+assert(isequal(before,warning),'The comparison changed MATLAB warning settings.');
+assert(row.baladin_status=="Passed" && row.mips_status=="Passed" && isfinite(row.df));
+assert(row.start=="case" && row.max_iter==200 && row.feasibility_tol==5e-5);
+
+% All three violations print as 5.00e-05. The display must retain the
+% decision made before rounding, including a rejected but finite cost.
+tol = row.feasibility_tol;
+gap = sprintf('%.2e',row.df);
+for offset = [-1 0 1]
+    row.mips_viol = tol + offset*eps(tol);
+    row.mips_passed = row.mips_viol <= tol;
+    if ~row.mips_passed
+        row.mips_status = "Failed check";
+        row.df = NaN;
+    end
+    text = evalc('print_comparison(row);');
+    assert(contains(text,sprintf('%.4f',row.mips_cost)));
+    if offset <= 0
+        assert(contains(text,'5.00e-05 Passed') && contains(text,gap));
+    else
+        assert(contains(text,'5.00e-05 Failed check') && ~contains(text,gap) && ~contains(text,'NaN'));
+    end
+end
 end
 
 function check_iteration_limit(areas)
