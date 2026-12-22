@@ -10,8 +10,10 @@ function report = test_distopf(name,counts)
 %   one row per partition. df is NaN unless both solvers passed.
 %   MIPS runs once per network. A failed check can still have a cost.
 %   Call the solvers directly to see repeated singular matrix warnings.
-%   'all' also prints iteration counts and times in seconds. Parallel
-%   time is an estimate from the sequential BALADIN run.
+%   With no output argument, 'all' also prints iterations and seconds.
+%   BALADIN runs serially. Its parallel estimate assumes one worker per
+%   region and counts the slowest region plus coordination each iteration.
+%   MIPS OPF includes model setup and result processing in MATPOWER.
 %
 % See also run_distopf, benchmark_partitions, test_baladin.
 
@@ -65,8 +67,6 @@ rows = [
 end
 
 function print_times(rows)
-% BALADIN sums the regional and coordination work. MATPOWER reports
-% the elapsed time of runopf, including its model and result processing.
 fprintf('\n%-16s %7s %13s %12s %17s %10s %12s\n', ...
     'Case','Regions','BALADIN iter.','Serial (s)','Parallel est. (s)','MIPS iter.','MIPS OPF (s)')
 for i = 1:height(rows)
@@ -74,5 +74,11 @@ for i = 1:height(rows)
         rows.case_name(i),rows.regions(i),rows.baladin_iterations(i), ...
         rows.baladin_serial_s(i),rows.baladin_parallel_est_s(i), ...
         rows.mips_iterations(i),rows.mips_time_s(i))
+end
+fprintf('\nBALADIN runs serially. Serial sums regional work and coordination.\n')
+fprintf('Parallel est. counts the slowest region plus coordination per iteration, with no parallel overhead.\n')
+fprintf('MIPS OPF includes model setup and result processing. Both BALADIN columns exclude them.\n')
+if any(~rows.baladin_passed | ~rows.mips_passed)
+    fprintf('Check Status above. Compare times only when both solvers passed.\n')
 end
 end

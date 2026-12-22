@@ -32,8 +32,8 @@ more power the generator at bus 2 supplies.
 
 [Read the results](results.md) or [see the iteration log](options.md#read-the-iteration-log).
 Run `test_distopf` to compare costs with MATPOWER’s MIPS solver.
-For larger cases, try the [six examples](examples.md) or see the
-[benchmarks for all 29 networks](convergence.md).
+See [costs](examples.md) and [computing times](examples.md#iterations-and-computing-times)
+for six networks or browse the [benchmarks for all 29 networks](convergence.md).
 
 [GitHub](https://github.com/xinliang-dai/BALADIN.m) · [Paper](https://doi.org/10.48550/arXiv.2503.24086)
 

@@ -1,7 +1,8 @@
 # Six AC OPF examples
 
 Run `test_distopf('all')` to compare BALADIN with MIPS on one partition
-per network. The 70,000-bus case takes several minutes.
+per network. MATLAB prints the solver results first, then the iteration
+counts and times. The 70,000-bus case can take several minutes.
 
 ```matlab
 % Run from the BALADIN.m project root
@@ -13,6 +14,8 @@ test_distopf('all')
 is MATPOWER’s default AC OPF solver. BALADIN and MIPS both use MATLAB’s
 [backslash operator](https://matpower.org/doc/mips/functions/mplinsolve.html)
 (`\`) as the default linear solver.
+
+## Costs and network violations
 
 The MATLAB output shows [each solver’s status](benchmarks.md#compare-with-mips).
 Compare costs only when both solvers pass. In this summary, **Obj.** is
@@ -34,10 +37,35 @@ with a numerical failure. The table shows its last measured violation.
 See the [test conditions](convergence.md#test-conditions) and
 [results for all saved region counts](convergence.md).
 
-In MATLAB, `test_distopf('all')` prints a second table with iteration
-counts and times in seconds.
-BALADIN reports sequential time and an [estimate for parallel execution](results.md#computing-times).
-The MIPS column gives the elapsed time reported by `runopf`.
+## Iterations and computing times
+
+These times come from one run of `test_distopf('all')`. They vary by
+machine and from run to run. **This release runs BALADIN serially.**
+
+| Case | Regions | BALADIN iter. | Serial (s) | Parallel est. (s) | MIPS iter. | MIPS OPF (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `case9` | 2 | 12 | 0.1328 | 0.0786 | 11 | 0.1997 |
+| `case118` | 5 | 17 | 0.1347 | 0.0406 | 14 | 0.1420 |
+| `case300` | 10 | 30 | 0.4894 | 0.0987 | 18 | 0.1884 |
+| `case3375wp` | 20 | 33 | 4.4272 | 0.5986 | 30 | 2.7732 |
+| `case13659pegase` | 40 | 74 | 26.9079 | 2.6142 | 44 | 11.3581 |
+| `case_ACTIVSg70k` | 200 | 70 | 197.3839 | 22.0089 | 38 | 64.5517 |
+
+BALADIN passed all six cases. MIPS passed the first four.
+**The last two MIPS times are for unsuccessful runs.**
+
+On `case3375wp`, BALADIN spent **4.4272 s** on the 20 regions and their
+coordination. For **Parallel est.**, we add the slowest regional time to
+the coordination time in each iteration. Over 33 iterations that gives
+**0.5986 s**. The estimate assumes one worker per region and leaves out
+communication, synchronization and worker startup.
+
+**MIPS OPF** is the time MATPOWER reports for `runopf`. It includes model
+setup and result processing, which the BALADIN columns exclude. See
+[what each timer measures](results.md#computing-times) before comparing
+the solvers.
+
+## Run one example
 
 After `setup_baladin`, run any script in `src/example` on its own.
 For example, inspect the power balance and voltage agreement across

@@ -74,11 +74,22 @@ The two solvers share the starting voltages (`start`), iteration limit
 (`max_iter`) and final tolerance (`feasibility_tol`). See
 [solver settings](options.md#compare-two-starts) for individual runs.
 
-The report includes `baladin_iterations` and `mips_iterations`.
-`baladin_serial_s` sums regional and coordination times.
-`baladin_parallel_est_s` is an [estimate from the serial run](results.md#computing-times).
-`mips_time_s` is the elapsed time reported by MATPOWER's `runopf`,
-including model setup and result processing. All times are in seconds.
+## Iterations and computing times
+
+Run `test_distopf('all')` without an output argument to print the
+[six examples and their times](examples.md#iterations-and-computing-times).
+To save the same columns for one case, use the report above.
+
+| Printed column | Report field | What it measures |
+| --- | --- | --- |
+| BALADIN iter. | `baladin_iterations` | Outer iterations across all regions |
+| Serial (s) | `baladin_serial_s` | Time spent on all regions and coordination |
+| Parallel est. (s) | `baladin_parallel_est_s` | Slowest region plus coordination in each iteration, summed over the serial run |
+| MIPS iter. | `mips_iterations` | MIPS iterations on the full network |
+| MIPS OPF (s) | `mips_time_s` | Time reported by MATPOWER's `runopf`, including model setup and result processing |
+
+Check both statuses before comparing times. A failed run can still have
+a time and iteration count. See [how the timers work](results.md#computing-times).
 
 ## How we chose the partitions
 

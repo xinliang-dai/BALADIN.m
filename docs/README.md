@@ -22,8 +22,10 @@ After each edit, run this command.
 ```
 
 The [checker](check_guide.py) rebuilds with Sphinx warnings treated as
-errors. It checks local links, compares the 29 CSV downloads and the
-line-limit script with their sources, and recounts the published results.
+errors. It checks that the README and the [six examples](examples.md)
+agree on costs, violations, iterations and times. It also checks local
+links, compares the 29 CSV downloads and the line-limit script with
+their sources, and recounts the published results.
 It runs offline. Run the [MATLAB tests](testing.md) separately to check
 the solver.
 

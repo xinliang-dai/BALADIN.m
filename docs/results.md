@@ -88,3 +88,13 @@ synchronization and startup.
 
 `t.loop` measures the iteration loop including logging. `t.wall` measures
 the full solve from case loading through reconstruction and feasibility checks.
+
+In the [six examples](examples.md#iterations-and-computing-times), **Serial**
+and **Parallel est.** both exclude setup and result processing. **MIPS OPF**
+includes both. It is the time MATPOWER returns in `ref.et` for
+`ref = runopf(mpc, mp)`, before the toolbox checks the network.
+Dividing these times would give a misleading speed comparison.
+
+To compare elapsed times on your machine, use the same starting point
+and time each complete solver call with `tic` and `toc`. Turn off printing,
+repeat each run and compare only solutions that passed the checks.

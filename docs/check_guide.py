@@ -63,6 +63,38 @@ def check_links(pages):
     print(f"Checked {checked} local links and assets across {len(pages)} HTML pages, CSS and both READMEs.")
 
 
+def example_tables(path):
+    """Match each timing row to the example and partition in the cost table."""
+    text = path.read_text(encoding="utf-8")
+
+    def rows(header):
+        if text.count(header) != 1:
+            raise SystemExit(f"Expected one table containing {header} in {path}")
+        lines = text.split(header, 1)[1].split("\n\n", 1)[0].splitlines()
+        return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
+
+    costs = rows("| Regions | BALADIN obj. |")
+    times = rows("| Case | Regions | BALADIN iter. | Serial (s) | Parallel est. (s) | MIPS iter. | MIPS OPF (s) |")
+    if len(costs) != 6 or len(times) != 6:
+        raise SystemExit(f"Expected six cost rows and six timing rows in {path}")
+    for cost, timing in zip(costs, times):
+        # The README links to each script. The guide gives its MATLAB name.
+        script = re.search(r"example_(case\w+)", cost[0])
+        if not script or len(cost) != 6 or len(timing) != 7:
+            raise SystemExit(f"Check the example columns in {path}")
+        name, regions, baladin, serial, estimate, mips, opf = timing
+        cost[0] = script.group(1)
+        if [name.strip("`"), regions] != cost[:2]:
+            raise SystemExit(f"Case or region count differs for {name} in {path}")
+        if not all(count.isdigit() for count in (regions, baladin, mips)):
+            raise SystemExit(f"Check the counts for {name} in {path}")
+        if not all(re.fullmatch(r"\d+\.\d{4}", t) for t in (serial, estimate, opf)):
+            raise SystemExit(f"Expected seconds with four decimal places for {name} in {path}")
+        if float(estimate) > float(serial):
+            raise SystemExit(f"Parallel estimate exceeds serial time for {name} in {path}")
+    return costs, times
+
+
 def table(path):
     """Read the benchmark rows, allowing the two files to use different relative paths."""
     text = path.read_text(encoding="utf-8")
@@ -143,6 +175,9 @@ def main():
         raise SystemExit(status)
     pages = {path: Page(path) for path in SITE.glob("*.html")}
     check_links(pages)
+    if example_tables(ROOT / "README.md") != example_tables(DOCS / "examples.md"):
+        raise SystemExit("The README and guide have different example results or timings.")
+    print("Verified that costs, violations, iterations and times agree for all six examples.")
     check_benchmarks(pages[SITE / "convergence.html"])
     script = ROOT / "src/example/example_case9_line_limit.m"
     links = pages[SITE / "line-limit.html"].downloads

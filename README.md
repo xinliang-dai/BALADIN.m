@@ -66,7 +66,7 @@ Estimated parallel 1.435E-01 s | Wall time 1.387E+00 s
 ```
 
 The [iteration guide](docs/options.md#read-the-iteration-log)
-explains each column. Timings vary by machine.
+explains each column. This log and the comparison below come from separate runs.
 
 </details>
 
@@ -82,8 +82,10 @@ test_distopf              % Check case9 with two regions
 test_distopf('case118')   % Compare all saved partitions of case118
 ```
 
-To reproduce all six rows below, run `test_distopf('all')`. The 70,000-bus
-case can take several minutes.
+Run `test_distopf('all')` to print both tables for the six examples.
+The 70,000-bus case can take several minutes.
+
+### Costs and network violations
 
 Read **Status** before comparing costs. **Passed** means the solver
 converged and the network passed its checks. **Failed check** means the
@@ -107,6 +109,31 @@ largest violation in per unit. The limit is `5.00E-05` before rounding.
 On `case13659pegase`, the MIPS violation exceeded the limit. Exclude that
 cost from comparisons. On `case_ACTIVSg70k`, the table shows the last
 violation measured when MIPS stopped.
+
+### Iterations and computing times
+
+These times come from one run of `test_distopf('all')`. They vary by
+machine and from run to run. **This release runs BALADIN serially.**
+
+| Case | Regions | BALADIN iter. | Serial (s) | Parallel est. (s) | MIPS iter. | MIPS OPF (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `case9` | 2 | 12 | 0.1328 | 0.0786 | 11 | 0.1997 |
+| `case118` | 5 | 17 | 0.1347 | 0.0406 | 14 | 0.1420 |
+| `case300` | 10 | 30 | 0.4894 | 0.0987 | 18 | 0.1884 |
+| `case3375wp` | 20 | 33 | 4.4272 | 0.5986 | 30 | 2.7732 |
+| `case13659pegase` | 40 | 74 | 26.9079 | 2.6142 | 44 | 11.3581 |
+| `case_ACTIVSg70k` | 200 | 70 | 197.3839 | 22.0089 | 38 | 64.5517 |
+
+BALADIN passed all six cases. MIPS passed the first four.
+**The last two MIPS times are for unsuccessful runs.**
+
+- **Serial** sums the time BALADIN spent on all regions and coordination.
+- **Parallel est.** counts only the slowest region plus coordination in
+  each iteration. It assumes one worker per region and no parallel overhead.
+- **MIPS OPF** is the time MATPOWER reports for `runopf`. It includes model
+  setup and result processing, which the BALADIN columns exclude.
+
+See [how to measure the full solve](docs/results.md#computing-times).
 
 ## Benchmarks by number of regions
 

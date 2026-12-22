@@ -25,7 +25,8 @@ function report = test_baladin(print_level)
 %   pass the same network feasibility check in per unit.
 %
 %   The printed rows and returned table summarize flat starts. Costs,
-%   df and viol use %.5E, %.2E and %.2E. The table keeps full precision.
+%   df and viol use %.5E, %.2E and %.2E. Times print to four decimal
+%   places in seconds. The returned table keeps full precision.
 %     df    Absolute cost difference divided by the absolute MIPS cost.
 %           When the reference is zero, use the absolute difference.
 %     viol  Largest distributed constraint violation in per unit.
@@ -153,11 +154,11 @@ function print_benchmarks(report,settings)
 % Keep full precision in report. Round only the Command Window display.
 fprintf('BALADIN flat start  |  Iteration limit %d  |  Violation limit %.2E p.u.\n', ...
     settings.max_iter,settings.feasibility_tol);
-fprintf('%-15s %7s %6s %14s %12s %10s %12s %10s %13s %12s\n', ...
+fprintf('%-15s %7s %6s %14s %12s %10s %12s %10s %17s %12s\n', ...
     'case','regions','iters','BALADIN.m cost','MIPS cost','df','viol (p.u.)', ...
-    'et (s)','par. est. (s)','MATPOWER (s)');
+    'Serial (s)','Parallel est. (s)','MIPS OPF (s)');
 for k = 1:height(report)
-    fprintf('%-15s %7d %6d %14.5E %12.5E %10.2E %12.2E %10.2E %13.2E %12.2E\n', ...
+    fprintf('%-15s %7d %6d %14.5E %12.5E %10.2E %12.2E %10.4f %17.4f %12.4f\n', ...
         report.Properties.RowNames{k},report{k,[1:6 10:12]});
 end
 end
