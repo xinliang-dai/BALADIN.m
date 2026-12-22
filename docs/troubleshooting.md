@@ -38,11 +38,12 @@ opt = baladin_options('max_iter', 1, 'print_level', 0);
 [results, flag] = run_distopf('case9', opt);
 d = results.baladin;
 disp(d.message)
-[flag, d.converged, d.iterations, d.kkt, d.mu, d.viol]
-disp(d.checks)
-disp(array2table(d.history, 'VariableNames', d.history_columns))
+fprintf('Passed %d | Converged %d | Iterations %d\n', flag, d.converged, d.iterations)
+fprintf('KKT residual %.2E | mu %.2E | Violation %.2E p.u.\n', d.kkt, d.mu, d.viol)
+history = array2table(d.history, 'VariableNames', d.history_columns);
 ```
 
+Inspect `history` for each iteration and `d.checks` for the final violations.
 If the residuals still decrease at the iteration limit, increase `max_iter`.
 If they stagnate, check the [initial voltages and scaling](options.md).
 If `d.converged` is true, inspect the [physical violations](results.md).

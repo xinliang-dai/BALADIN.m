@@ -125,13 +125,14 @@ at bus 4. The following code evaluates these rows at the flat start.
 
 ```matlab
 c1 = con{1}(x0{1});
-full(c1([3 22 27]))
+fprintf('Squared voltage %.2E | P mismatch %.2E | Q mismatch %.2E\n', full(c1([3 22 27])))
 xflat = vertcat(x0{:});
-norm(A*xflat - b, inf)
+fprintf('Consensus residual %.2E p.u.\n', norm(A*xflat - b, inf))
 ```
 
-The values are approximately `[1; 0; -0.167]`. The consensus residual
-is zero, but line charging produces a reactive mismatch of −0.167 p.u.
+The squared voltage is `1.00E+00` and the consensus residual is `0.00E+00`.
+The active power mismatch is near zero. Line charging produces a reactive
+power mismatch of `-1.67E-01` p.u.
 
 ## Where the eight consensus rows come from
 
@@ -161,8 +162,8 @@ full(A([6 8], [3 10 23 29]))
 trial = xflat;
 trial(23) = trial(23) + 0.01;
 mismatch = A*trial - b;
-assert(isequal(find(abs(mismatch) > 1e-12), 6))
-assert(abs(mismatch(6) + 0.01) < 1e-12)
+assert(isequal(find(abs(mismatch) > 1.00E-12), 6))
+assert(abs(mismatch(6) + 0.01) < 1.00E-12)
 ```
 
 The selected rows are `[1 0 -1 0]` and `[0 1 0 -1]`. The
@@ -191,7 +192,7 @@ at bus 9 (from) and +54.578 MW at bus 4 (to). Power flows from bus 4
 to bus 9 with a loss of **0.295 MW**.
 
 The class example uses internal rows, a zero reference angle and
-`tol = 1e-8` for comparison with MIPS. The default is `1e-6`.
+`tol = 1.00E-08` for comparison with MIPS. The default is `1.00E-06`.
 `run_distopf` restores the original bus IDs, row order and reference
 angle, performs [independent network checks](results.md) and returns
 one row per input bus.

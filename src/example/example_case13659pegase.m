@@ -5,4 +5,5 @@ assert(flag, results.baladin.message)
 % Inspect agreement of the voltage copies and the original AC equations.
 d = results.baladin;
 disp([d.iterations, d.max_iter])
-disp([d.checks.consensus_pu, d.checks.balance_pu])
+fprintf('Voltage disagreement %.2E p.u. | Power mismatch %.2E p.u.\n', ...
+    d.checks.consensus_pu, d.checks.balance_pu)

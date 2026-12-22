@@ -25,11 +25,11 @@ function report = test_baladin(print_level)
 %   pass the same network feasibility check in per unit.
 %
 %   The printed rows and returned table summarize flat starts. Costs,
-%   df and viol print in scientific notation. The table keeps full precision.
+%   df and viol use %.5E, %.2E and %.2E. The table keeps full precision.
 %     df    Absolute cost difference divided by the absolute MIPS cost.
 %           When the reference is zero, use the absolute difference.
 %     viol  Largest distributed constraint violation in per unit.
-%           The default feasibility check accepts viol <= 5e-5.
+%           The default feasibility check accepts viol <= 5.00E-05.
 %     et    Serial regional and coordinator time in seconds.
 %     et_parallel_est  Slowest region per iteration plus coordination,
 %                      assuming one worker per region and no communication cost.
@@ -37,7 +37,7 @@ function report = test_baladin(print_level)
 %                      case loading, model setup, MIPS and result conversion.
 %
 %   Both starts and two modified case9 examples must match the MIPS
-%   cost to df <= 1e-5. Three one-iteration case9 runs check the reported
+%   cost to df <= 1.00E-05. Three one-iteration case9 runs check the reported
 %   voltage, generator and line violations against the input limits.
 %
 % See also setup_baladin, run_distopf, baladin_options, runopf.
@@ -151,13 +151,13 @@ end
 
 function print_benchmarks(report,settings)
 % Keep full precision in report. Round only the Command Window display.
-fprintf('BALADIN flat start  |  Iteration limit %d  |  Violation limit %.3g p.u.\n', ...
+fprintf('BALADIN flat start  |  Iteration limit %d  |  Violation limit %.2E p.u.\n', ...
     settings.max_iter,settings.feasibility_tol);
 fprintf('%-15s %7s %6s %14s %12s %10s %12s %10s %13s %12s\n', ...
     'case','regions','iters','BALADIN.m cost','MIPS cost','df','viol (p.u.)', ...
     'et (s)','par. est. (s)','MATPOWER (s)');
 for k = 1:height(report)
-    fprintf('%-15s %7d %6d %14.2E %12.2E %10.2E %12.2E %10.2E %13.2E %12.2E\n', ...
+    fprintf('%-15s %7d %6d %14.5E %12.5E %10.2E %12.2E %10.2E %13.2E %12.2E\n', ...
         report.Properties.RowNames{k},report{k,[1:6 10:12]});
 end
 end
@@ -225,7 +225,7 @@ assert(isfinite(expected) && expected > 1e-8, ...
     'case9 did not produce a measurable %s violation.',field);
 actual = r.baladin.checks.(field);
 assert(abs(actual-expected) <= 1e-8, ...
-    'case9 %s reported %.10g, expected %.10g.',field,actual,expected);
+    'case9 %s reported %.2E, expected %.2E.',field,actual,expected);
 end
 
 function [m,ids] = relabel_buses(m)
@@ -319,7 +319,7 @@ must_reject(@() solve_case(loadcase('case9'),2), 'baladin:region');
 end
 
 function check_feasibility_tolerance()
-% With five regions, case118 converges with a mismatch near 8.27e-6 p.u.
+% With five regions, case118 converges with a mismatch near 8.27E-06 p.u.
 % Tightening the final check should leave the KKT iterations unchanged.
 opt = struct('print_level',0);
 [results, flag] = run_distopf('case118',5,opt);
@@ -348,10 +348,10 @@ assert(isequal(before,warning),'The comparison changed MATLAB warning settings.'
 assert(row.baladin_status=="Passed" && row.mips_status=="Passed" && isfinite(row.df));
 assert(row.start=="case" && row.max_iter==200 && row.feasibility_tol==5e-5);
 
-% All three violations print as 5.00e-05. The display must retain the
+% All three violations print as 5.00E-05. The display must retain the
 % decision made before rounding, including a rejected but finite cost.
 tol = row.feasibility_tol;
-gap = sprintf('%.2e',row.df);
+gap = sprintf('%.2E',row.df);
 for offset = [-1 0 1]
     row.mips_viol = tol + offset*eps(tol);
     row.mips_passed = row.mips_viol <= tol;
@@ -360,11 +360,14 @@ for offset = [-1 0 1]
         row.df = NaN;
     end
     text = evalc('print_comparison(row);');
-    assert(contains(text,sprintf('%.4f',row.mips_cost)));
+    lines = splitlines(string(text));
+    assert(contains(lines(3),sprintf('%.5E',row.baladin_cost)));
+    assert(contains(lines(3),sprintf('%.2E',row.baladin_viol)));
+    assert(contains(lines(4),sprintf('%.5E',row.mips_cost)));
     if offset <= 0
-        assert(contains(text,'5.00e-05 Passed') && contains(text,gap));
+        assert(contains(lines(4),'5.00E-05 Passed') && contains(lines(3),gap));
     else
-        assert(contains(text,'5.00e-05 Failed check') && ~contains(text,gap) && ~contains(text,'NaN'));
+        assert(contains(lines(4),'5.00E-05 Failed check') && endsWith(strip(lines(3)),'Passed'));
     end
 end
 end
@@ -442,6 +445,9 @@ d = results.baladin;
 % Timers vary between runs even when every solver iterate is identical.
 assert(flag == quiet_flag && isequaln(rmfield(quiet,'et'), rmfield(d,'et')), ...
     'The print level changed the iteration history.');
+assert(contains(printed,sprintf('cost %.5E',results.f)));
+assert(contains(printed,sprintf('Power mismatch %.2E p.u. | Voltage disagreement %.2E p.u.', ...
+    d.checks.balance_pu,d.checks.consensus_pu)));
 assert(d.alpha_du(1) == 0 && d.alpha_pr(1) == 0);
 assert(d.alpha_du(2) > 0 && d.alpha_pr(2) > 0);
 % The busiest region takes at least the average number of local steps.
@@ -451,7 +457,7 @@ lines = strtrim(regexprep(splitlines(string(printed)), '\s+', ' '));
 assert(strcmp(lines(1), ...
     'iter cost inf_pr inf_du log(mu) alpha_du alpha_pr max_local'));
 for k = 1:2
-    row = sprintf('%d %.5E %.1E %.1E %.1f %.1E %.1E %d', k, ...
+    row = sprintf('%d %.5E %.2E %.2E %.1f %.2E %.2E %d', k, ...
         d.history(k,1), d.inf_pr(k), d.inf_du(k), log10(d.history(k,4)), ...
         d.alpha_du(k), d.alpha_pr(k), d.max_local(k));
     assert(strcmp(lines(k+1),row));
@@ -524,7 +530,7 @@ if ref.f ~= 0
     df = df / abs(ref.f);
 end
 check_finite(label, 'df', df);
-assert(df <= cost_tol, '%s cost difference df %.6g exceeds %.6g.',label,df,cost_tol);
+assert(df <= cost_tol, '%s cost difference df %.2E exceeds %.2E.',label,df,cost_tol);
 check_finite(label, 'bus voltage', r.bus(:,[VM VA])-ref.bus(:,[VM VA]));
 check_finite(label, 'generator output', r.gen(:,[PG QG])-ref.gen(:,[PG QG]));
 check_finite(label, 'branch flow', r.branch(:,[PF QF PT QT])-ref.branch(:,[PF QF PT QT]));

@@ -20,7 +20,7 @@ indices and consensus signs.
 | After building the model | `mpcs.global_info.id_copy_bus{1}` | Copies of buses 7 and 9 in region 1 |
 | After assembling the matrices | `size(A)` | 8 consensus equations in 32 regional variables |
 | After coordination | `[logg.mu, logg.kkt, logg.primal_residual]` | One row per BALADIN iteration |
-| After the MIPS check | `[cost_error, state_error]` | Cost gap ≈ 4.26e-5 and maximum state error ≈ 5.89e-6 p.u. at `tol = 1e-8` |
+| After the MIPS check | `[cost_error, state_error]` | Cost gap ≈ 4.26E-05 and maximum state error ≈ 5.89E-06 p.u. at `tol = 1.00E-08` |
 
 ## Inspect the case before splitting
 
@@ -38,7 +38,8 @@ solved = flat.run_power_flow(mpoption('verbose',0,'out.all',0));
 assert(solved.result.success)
 [va, vm, p, q] = solved.extract_results('PF');
 V = vm .* exp(1j*va);
-balance_pu = norm(V .* conj(Ybus*V) - complex(p,q), inf)
+balance_pu = norm(V .* conj(Ybus*V) - complex(p,q), inf);
+fprintf('Power mismatch %.2E p.u.\n', balance_pu)
 help MatPowerCasefile.external_to_internal
 ```
 
@@ -120,13 +121,14 @@ problem = parseDistProblem(mpcs,100);
     problem.create_distributed_opf('rectangular');
 
 A = horzcat(AA{:});
-assert(norm(A*vertcat(x0{:})-b,inf) < 1e-12)
+assert(norm(A*vertcat(x0{:})-b,inf) < 1.00E-12)
 i = 1;
 x = x0{i};
 lam = zeros(size(lbc{i}));
 [g,J,H] = sens{i}(x,lam);
 size(J)                          % 30 rows, 18 columns
-full([lbc{i}, con{i}(x), ubc{i}])   % lower bound, value, upper bound
+bounds = full([lbc{i}, con{i}(x), ubc{i}]);    % lower bound, value, upper bound
+fprintf('%10.2E %10.2E %10.2E\n', bounds.')
 ```
 
 The MATLAB state `x = [U; W; Pg; Qg]` corresponds to
@@ -176,7 +178,7 @@ nlp = solver.decoupled_nlp;
 [[nlp.Nxi]' [nlp.Niq]' [nlp.Neq]']    % [18 34 11; 14 26 8]
 
 k = 1;
-norm(A*logg.X(:,k)-b,inf)             % inf_pr at the first local solutions
+fprintf('inf_pr %.2E\n', norm(A*logg.X(:,k)-b,inf))
 logg.iter_local(:,k)                  % SQP steps in each region
 assert(isequal(logg.Y(:,k),logg.Z(:,k+1)))
 assert(isequal(xopt,logg.X(:,end)))

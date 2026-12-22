@@ -6,4 +6,4 @@ assert(flag, results.baladin.message)
 % Compare the distributed cost with the centralized AC OPF.
 [ref, pass] = mips_reference('case9');
 assert(pass, 'The MATPOWER reference failed.')
-disp([results.f, ref.f])
+fprintf('BALADIN cost %.5E | MIPS cost %.5E\n', results.f, ref.f)

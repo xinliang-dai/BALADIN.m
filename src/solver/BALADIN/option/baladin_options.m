@@ -9,22 +9,22 @@ function opt = baladin_options(varargin)
 %   Pass name/value pairs or a scalar struct. Unspecified options use
 %   the defaults below. Pass the returned struct to run_distopf.
 %
-%     print_level      1       0 for silent, 1 for summary, 5 for iterations
-%     tol              1e-6    Scaled KKT stopping tolerance
-%     feasibility_tol  5e-5    Maximum accepted network violation in p.u.
-%     max_iter         200     Maximum number of BALADIN iterations
-%     start            'flat'  Unit voltage, or 'case' for input VM and VA
-%     mu0              0.1     Initial barrier parameter
-%     rho              1       Local proximal penalty
-%     boundary_weight  100     Proximal weight on shared voltage components
-%     gmax             1       Initial derivative scaling threshold
+%     print_level      1         0 for silent, 1 for summary, 5 for iterations
+%     tol              1.00E-06  Scaled KKT stopping tolerance
+%     feasibility_tol  5.00E-05  Maximum accepted network violation in p.u.
+%     max_iter         200       Maximum number of BALADIN iterations
+%     start            'flat'    Unit voltage, or 'case' for input VM and VA
+%     mu0              0.1       Initial barrier parameter
+%     rho              1         Local proximal penalty
+%     boundary_weight  100       Proximal weight on shared voltage components
+%     gmax             1         Initial derivative scaling threshold
 %
 %   This struct sets max_iter explicitly. To let run_distopf use 500
 %   above 1,000 in-service buses, pass a struct without max_iter.
 %
 %   Level 5 prints one row per BALADIN iteration and a final summary.
 %   The older 'verbose' inputs 0, 1 and 2 map to levels 0, 1 and 5.
-%   Use a positive integer for max_iter, 1e-12 <= tol < 1 and
+%   Use a positive integer for max_iter, 1.00E-12 <= tol < 1 and
 %   0 < mu0 < 1. Use finite positive values for feasibility_tol,
 %   rho, boundary_weight and gmax.
 %

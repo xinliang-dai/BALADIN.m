@@ -9,13 +9,15 @@ those for which BALADIN failed.
 ```matlab
 % Run from the BALADIN.m project root
 setup_baladin
-report = benchmark_partitions('case118')
+report = benchmark_partitions('case118');
+report(:, {'regions','outcome'})
 ```
 
 This tests both counts, 2 and 5. To select counts, pass a vector.
 
 ```matlab
-report = benchmark_partitions('case1354pegase', [5 10])
+report = benchmark_partitions('case1354pegase', [5 10]);
+report(:, {'regions','outcome'})
 ```
 
 `report.outcome` gives the result for each partition. Read `report.status`
@@ -43,22 +45,24 @@ the solver used and how many it was allowed.
 | Did not converge | MIPS stopped without a more specific reason. |
 
 The final check uses the full value before rounding. For example, on
-`case13659pegase` with 40 regions, MIPS returned a cost of 386117.4577.
-Its violation of `8.23e-5` p.u. exceeds `5e-5`, so the cost gap is blank.
+`case13659pegase` with 40 regions, MIPS returned a cost of `3.86117E+05`.
+Its violation of `8.23E-05` p.u. exceeds `5.00E-05`, so the cost gap is blank.
 
 For large networks, select one count or a vector of counts. Request an
 output to keep the numerical results.
 
 ```matlab
 report = test_distopf('case13659pegase', 40);
-report(:, {'baladin_status','mips_status','mips_viol','df'})
+report(:, {'baladin_status','mips_status'})
+fprintf('MIPS violation %.2E p.u.\n', report.mips_viol)
 ```
 
 The returned table has one row per partition. `baladin_passed` and
 `mips_passed` must both be true to compare `baladin_cost` and `mips_cost`.
 The cost gap `df` is the absolute cost difference divided by the absolute
 MIPS cost. If the reference is zero, it is the absolute difference.
-A blank gap on screen is `NaN` in the table.
+A blank gap on screen is `NaN` in the table. On `case9`, both costs
+print as `5.29669E+03`. The gap is `2.98E-08` because it uses the full values.
 
 `baladin_viol` and `mips_viol` keep measured violations even on failed runs.
 `baladin_message` gives the original BALADIN message. For the full MATLAB

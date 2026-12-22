@@ -57,10 +57,10 @@ before = hypot(base.branch(5, [PF PT]), base.branch(5, [QF QT]));
 after = hypot(limited.branch(5, [PF PT]), limited.branch(5, [QF QT]));
 bus2 = base.gen(:, GEN_BUS) == 2;
 
-fprintf('Bus 6 (MVA)   %10.3f %10.3f\n', before(1), after(1))
-fprintf('Bus 7 (MVA)   %10.3f %10.3f\n', before(2), after(2))
-fprintf('Bus 2 (MW)    %10.3f %10.3f\n', base.gen(bus2, PG), limited.gen(bus2, PG))
-fprintf('Cost          %10.3f %10.3f\n', base.f, limited.f)
+fprintf('Bus 6 (MVA)   %12.3f %12.3f\n', before(1), after(1))
+fprintf('Bus 7 (MVA)   %12.3f %12.3f\n', before(2), after(2))
+fprintf('Bus 2 (MW)    %12.3f %12.3f\n', base.gen(bus2, PG), limited.gen(bus2, PG))
+fprintf('Cost          %12.5E %12.5E\n', base.f, limited.f)
 ```
 
 The first column shows the original solution and the second shows the
@@ -71,7 +71,7 @@ solution with the lower rating.
 | Branch 5 at bus 6 (MVA) | 38.557 | 20.000 |
 | Branch 5 at bus 7 (MVA) | 42.407 | 20.000 |
 | Generator at bus 2 (MW) | 134.321 | 164.904 |
-| Generation cost | 5296.686 | 5486.854 |
+| Generation cost | 5.29669E+03 | 5.48685E+03 |
 
 The original solution needs **42.407 MVA** at the bus 7 end, more than
 twice the new limit. To meet the same demand, the generator at bus 2
@@ -87,9 +87,9 @@ Run this separate block after the 20 MVA example.
 mpc.branch(5, RATE_A) = 50;
 [looser, flag] = run_distopf(mpc, base.baladin.region, opt);
 assert(flag, looser.baladin.message)
-fprintf('Generation cost %.2f\n', looser.f)
+fprintf('Generation cost %.5E\n', looser.f)
 ```
 
-The cost rounds to **5296.69** again. To explore further, inspect the
+The cost rounds to **5.29669E+03** again. To explore further, inspect the
 [other generators and line flows](results.md#dispatch-voltages-and-flows)
 or [step through the nine-bus model](walkthrough.md).

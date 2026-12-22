@@ -25,7 +25,7 @@ setup_baladin
 test_kahip
 [region, ties, row] = KaHIP.partition('case118', 5);
 [results, flag] = run_distopf('case118', region, struct('start','case'));
-[flag, ties, results.baladin.viol]
+fprintf('Passed %d | Tie lines %d | Violation %.2E p.u.\n', flag, ties, results.baladin.viol)
 ```
 
 `region` gives one label per input bus row. `ties` counts the in-service

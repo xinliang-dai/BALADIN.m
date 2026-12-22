@@ -8,7 +8,7 @@ test_distopf
 ```
 
 For `case9` with two regions and two tie lines, the generation cost is
-approximately **5296.69**. To compare each saved partition for one
+approximately **5.29669E+03**. To compare each saved partition for one
 network, pass its MATPOWER case name.
 
 ```matlab
@@ -22,8 +22,7 @@ numerical results.
 ## Regression tests
 
 ```matlab
-report = test_baladin(0);
-report(:, {'regions','cost','reference','df','viol'})
+report = test_baladin();
 ```
 
 The [test suite](test_baladin.rst) checks the regional derivatives,
@@ -32,7 +31,8 @@ reconstruction. It compares BALADIN with MIPS for `case9`, `case14`,
 `case30`, `case57`, `case118`, `case300` and `case1354pegase`. The tests
 use both flat and case voltages. The report shows the flat starts.
 
-In the report, `df` measures the absolute cost difference relative to the
+Use `report = test_baladin(0);` to save the same numbers without printing.
+The table retains full precision. In the report, `df` measures the absolute cost difference relative to the
 MIPS cost. If the MIPS cost is zero, `df` gives the absolute difference.
 `viol` gives the largest [network violation](results.md#feasibility) in
 per unit.

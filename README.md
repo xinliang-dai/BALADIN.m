@@ -23,10 +23,10 @@ Solve the nine-bus example. The `2` selects the saved split into two regions.
 opt = struct('print_level', 0);
 [results, flag] = run_distopf('case9', 2, opt);
 assert(flag, results.baladin.message)
-fprintf('Generation cost %.2f\n', results.f)
+fprintf('Generation cost %.5E\n', results.f)
 ```
 
-Expect **Generation cost 5296.69**. The example prints the cost only if
+Expect **Generation cost 5.29669E+03**. The example prints the cost only if
 the solver converged and the network passed its checks.
 [Read the results](docs/results.md) or get help with
 [setup](docs/install.md) and [solver errors](docs/troubleshooting.md).
@@ -45,23 +45,23 @@ opt = struct('print_level', 5);
 
 ```text
 iter          cost     inf_pr     inf_du  log(mu)   alpha_du   alpha_pr max_local
-   1   3.23302E+03    5.1E-02    3.4E+00     -1.0    0.0E+00    0.0E+00         3
-   2   5.52342E+03    8.8E-03    4.1E-01     -1.0    7.2E-01    1.0E+00         1
-   3   5.26995E+03    8.3E-04    3.4E-02     -1.7    1.0E+00    1.0E+00         1
-   4   5.31177E+03    3.5E-17    3.0E-03     -2.5    1.0E+00    1.0E+00         0
-   5   5.31037E+03    6.9E-18    9.0E-04     -3.8    9.8E-01    1.0E+00         0
-   6   5.29911E+03    2.2E-16    7.9E-03     -5.7    6.3E-01    1.0E+00         0
-   7   5.29659E+03    2.1E-17    7.4E-04     -5.7    9.4E-01    9.4E-01         0
-   8   5.29674E+03    6.9E-18    2.6E-03     -5.7    7.3E-01    1.0E+00         0
-   9   5.29672E+03    6.9E-18    2.2E-05     -5.7    1.0E+00    1.0E+00         0
-  10   5.29672E+03    0.0E+00    1.3E-07     -5.7    1.0E+00    1.0E+00         0
-  11   5.29669E+03    0.0E+00    8.4E-05     -8.0    9.9E-01    9.1E-01         0
-  12   5.29669E+03    0.0E+00    6.2E-07     -8.0    1.0E+00    1.0E+00         0
+   1   3.23302E+03   5.09E-02   3.42E+00     -1.0   0.00E+00   0.00E+00         3
+   2   5.52342E+03   8.79E-03   4.15E-01     -1.0   7.25E-01   1.00E+00         1
+   3   5.26995E+03   8.29E-04   3.35E-02     -1.7   1.00E+00   1.00E+00         1
+   4   5.31177E+03   3.47E-17   2.97E-03     -2.5   1.00E+00   1.00E+00         0
+   5   5.31037E+03   6.94E-18   9.03E-04     -3.8   9.82E-01   1.00E+00         0
+   6   5.29911E+03   2.22E-16   7.87E-03     -5.7   6.32E-01   1.00E+00         0
+   7   5.29659E+03   2.08E-17   7.38E-04     -5.7   9.37E-01   9.38E-01         0
+   8   5.29674E+03   6.94E-18   2.61E-03     -5.7   7.30E-01   1.00E+00         0
+   9   5.29672E+03   6.94E-18   2.16E-05     -5.7   1.00E+00   1.00E+00         0
+  10   5.29672E+03   0.00E+00   1.29E-07     -5.7   1.00E+00   1.00E+00         0
+  11   5.29669E+03   0.00E+00   8.35E-05     -8.0   9.90E-01   9.12E-01         0
+  12   5.29669E+03   0.00E+00   6.24E-07     -8.0   1.00E+00   1.00E+00         0
 BALADIN.m | Serial | 2 regions | 2 tie lines
-Converged.  12 iterations, cost 5296.68635982
-Power mismatch 1.07e-07 p.u. | Voltage disagreement 2.22e-16 p.u.
-Serial 1.411E-01 s | Local 1.372E-01 s | Coordinator 3.884E-03 s
-Estimated parallel 8.211E-02 s | Wall time 9.823E-01 s
+Converged.  12 iterations, cost 5.29669E+03
+Power mismatch 1.07E-07 p.u. | Voltage disagreement 2.22E-16 p.u.
+Serial 2.443E-01 s | Local 2.355E-01 s | Coordinator 8.835E-03 s
+Estimated parallel 1.435E-01 s | Wall time 1.387E+00 s
 ```
 
 The [iteration guide](https://xinliang-dai.github.io/BALADIN.m/options.html#read-the-iteration-log)
@@ -87,19 +87,21 @@ case can take several minutes.
 Read **Status** before comparing costs. **Passed** means the solver
 converged and the network passed its checks. **Failed check** means the
 solver converged but the result failed a final check. MATLAB shows a cost gap
-only when both solvers pass. See [how to read the comparison](docs/benchmarks.md#compare-with-mips).
+only when both solvers pass. On `case9`, both costs round to `5.29669E+03`,
+but the relative gap is `2.98E-08` using the full values.
+See [how to read the comparison](docs/benchmarks.md#compare-with-mips).
 
 In the summary below, **Obj.** is generation cost and **Viol.** is the
-largest violation in per unit. The limit is `5e-5` before rounding.
+largest violation in per unit. The limit is `5.00E-05` before rounding.
 
 | Case | Regions | BALADIN obj. | BALADIN viol. | MIPS obj. | MIPS viol. |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [case9](src/example/example_case9.m) | 2 | 5.29669E+03 | 1E-07 | 5.29669E+03 | 6E-07 |
-| [case118](src/example/example_case118.m) | 5 | 1.29661E+05 | 8E-06 | 1.29661E+05 | 5E-07 |
-| [case300](src/example/example_case300.m) | 10 | 7.19725E+05 | 7E-07 | 7.19725E+05 | 3E-06 |
-| [case3375wp](src/example/example_case3375wp.m) | 20 | 7.41208E+06 | 2E-07 | 7.41207E+06 | 1E-07 |
-| [case13659pegase](src/example/example_case13659pegase.m) | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
-| [case_ACTIVSg70k](src/example/example_case_ACTIVSg70k.m) | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | 1.68E-01 |
+| [case9](src/example/example_case9.m) | 2 | 5.29669E+03 | 1.07E-07 | 5.29669E+03 | 5.66E-07 |
+| [case118](src/example/example_case118.m) | 5 | 1.29661E+05 | 8.27E-06 | 1.29661E+05 | 4.69E-07 |
+| [case300](src/example/example_case300.m) | 10 | 7.19725E+05 | 7.20E-07 | 7.19725E+05 | 2.76E-06 |
+| [case3375wp](src/example/example_case3375wp.m) | 20 | 7.41208E+06 | 1.81E-07 | 7.41207E+06 | 1.24E-07 |
+| [case13659pegase](src/example/example_case13659pegase.m) | 40 | 3.86115E+05 | 2.47E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
+| [case_ACTIVSg70k](src/example/example_case_ACTIVSg70k.m) | 200 | 1.64395E+07 | 3.62E-07 | **✗** Numerical failure | 1.68E-01 |
 
 On `case13659pegase`, the MIPS violation exceeded the limit. Exclude that
 cost from comparisons. On `case_ACTIVSg70k`, the table shows the last

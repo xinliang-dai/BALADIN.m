@@ -17,16 +17,16 @@ is MATPOWER’s default AC OPF solver. BALADIN and MIPS both use MATLAB’s
 The MATLAB output shows [each solver’s status](benchmarks.md#compare-with-mips).
 Compare costs only when both solvers pass. In this summary, **Obj.** is
 generation cost and **Viol.** is the largest violation in per unit.
-The limit is `5e-5` before rounding.
+The limit is `5.00E-05` before rounding.
 
 | MATLAB script | Regions | BALADIN obj. | BALADIN viol. | MIPS obj. | MIPS viol. |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `example_case9` | 2 | 5.29669E+03 | 1E-07 | 5.29669E+03 | 6E-07 |
-| `example_case118` | 5 | 1.29661E+05 | 8E-06 | 1.29661E+05 | 5E-07 |
-| `example_case300` | 10 | 7.19725E+05 | 7E-07 | 7.19725E+05 | 3E-06 |
-| `example_case3375wp` | 20 | 7.41208E+06 | 2E-07 | 7.41207E+06 | 1E-07 |
-| `example_case13659pegase` | 40 | 3.86115E+05 | 2E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
-| `example_case_ACTIVSg70k` | 200 | 1.64395E+07 | 4E-07 | **✗** Numerical failure | 1.68E-01 |
+| `example_case9` | 2 | 5.29669E+03 | 1.07E-07 | 5.29669E+03 | 5.66E-07 |
+| `example_case118` | 5 | 1.29661E+05 | 8.27E-06 | 1.29661E+05 | 4.69E-07 |
+| `example_case300` | 10 | 7.19725E+05 | 7.20E-07 | 7.19725E+05 | 2.76E-06 |
+| `example_case3375wp` | 20 | 7.41208E+06 | 1.81E-07 | 7.41207E+06 | 1.24E-07 |
+| `example_case13659pegase` | 40 | 3.86115E+05 | 2.47E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
+| `example_case_ACTIVSg70k` | 200 | 1.64395E+07 | 3.62E-07 | **✗** Numerical failure | 1.68E-01 |
 
 MIPS converged after 44 iterations on `case13659pegase` but failed the
 final feasibility check. On `case_ACTIVSg70k`, it stopped at iteration 38
@@ -45,7 +45,6 @@ the 40 regions of the PEGASE case.
 
 ```matlab
 example_case13659pegase
-results.baladin.checks
 ```
 
 See [solution fields](results.md) for the dispatch and branch flows.

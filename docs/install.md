@@ -25,8 +25,8 @@ You can now run BALADIN.m from any folder. Try the nine-bus example.
 test_distopf
 ```
 
-The test compares BALADIN with MATPOWER’s MIPS solver. Look for a
-`case9` row with **2 regions** and both costs near **5296.69**.
+The test compares BALADIN with MATPOWER’s MIPS solver. Look for
+**2 regions** on the BALADIN row. Both costs round to **5.29669E+03**.
 If the test finishes without an error, try [solving case9](index.md#solve-the-nine-bus-case)
 or run the [full test suite](testing.md#regression-tests).
 

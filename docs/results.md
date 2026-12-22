@@ -12,7 +12,9 @@ If `flag` is false, inspect the [last iterate](troubleshooting.md).
 ## Dispatch, voltages and flows
 
 The solution retains the input bus IDs and row order. `results.f` gives
-the total generation cost, including constant terms.
+the total generation cost, including constant terms. BALADIN prints costs
+with five digits after the decimal point (`5.29669E+03`) and residuals
+with two (`1.07E-07`). The stored numbers keep full precision.
 
 ```matlab
 define_constants;
@@ -32,8 +34,11 @@ when reusing a solved case. Zero price columns are placeholders.
 
 ```matlab
 d = results.baladin;
-[d.converged, d.iterations, d.viol]
-d.checks
+fprintf('Converged %d | Iterations %d | Violation %.2E p.u.\n', ...
+    d.converged, d.iterations, d.viol)
+for name = string(fieldnames(d.checks))'
+    fprintf('%-16s %.2E\n', name, d.checks.(name))
+end
 ```
 
 `d.converged` records the [BALADIN stopping test](algorithm.md).
@@ -50,8 +55,8 @@ We then evaluate the AC equations and limits on the original network.
 | `angle_deg` | Largest branch angle limit violation | degrees |
 
 We divide the generator and branch violations by `baseMVA`. The maximum
-of the first five checks gives `d.viol`. It must be at most `5e-5` p.u.
-by default. The angle tolerance is `5e-5` degrees. The cost and all checks
+of the first five checks gives `d.viol`. It must be at most `5.00E-05` p.u.
+by default. The angle tolerance is `5.00E-05` degrees. The cost and all checks
 must be finite.
 
 The [iteration log](options.md) reports the largest real or imaginary

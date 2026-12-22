@@ -20,10 +20,10 @@ Two lines connect the regions, one between buses 6 and 7 and one between buses 9
 opt = struct('print_level', 0);
 [results, flag] = run_distopf('case9', 2, opt);
 assert(flag, results.baladin.message)
-fprintf('Generation cost %.2f\n', results.f)
+fprintf('Generation cost %.5E\n', results.f)
 ```
 
-Expect **Generation cost 5296.69**. The example prints the cost only if
+Expect **Generation cost 5.29669E+03**. The example prints the cost only if
 the solver converged and the network passed its checks. If the example
 stops, read the message and see [troubleshooting](troubleshooting.md).
 

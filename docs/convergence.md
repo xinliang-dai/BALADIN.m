@@ -45,7 +45,7 @@ For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 5
 ## Test conditions
 
 Each case has more than 100 in-service buses. We used the case voltages and generator dispatch, a stopping tolerance of
-`1e-6` and a final [feasibility limit](results.md#feasibility) of `5e-5` p.u.
+`1.00E-06` and a final [feasibility limit](results.md#feasibility) of `5.00E-05` p.u.
 The iteration limit was 200 up to 1,000 in-service buses and 500 above 1,000.
 We set `gmax = 1` for BALADIN.
 
@@ -55,7 +55,7 @@ is MATPOWER’s default AC OPF solver. BALADIN and MIPS both use MATLAB’s
 (`\`) as the default linear solver.
 
 For `case13659pegase`, MIPS reported convergence with a violation of
-`8.23e-5` p.u., exceeding the final limit. For `case_ACTIVSg70k`, MIPS
+`8.23E-05` p.u., exceeding the final limit. For `case_ACTIVSg70k`, MIPS
 stopped with a numerical failure.
 
 See [benchmark examples](benchmarks.md) for the partition grid and MATLAB calls.

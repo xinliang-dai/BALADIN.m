@@ -52,8 +52,8 @@ experiment, set `start` and `max_iter` explicitly in both calls.
 
 | Parameter | Default | Meaning |
 | --- | ---: | --- |
-| `tol` | `1e-6` | Tolerance $\epsilon$ on both $E^0$ and $\mu$, `1e-12 <= tol < 1` |
-| `feasibility_tol` | `5e-5` | Maximum violation on the reconstructed network in p.u. |
+| `tol` | `1.00E-06` | Tolerance $\epsilon$ on both $E^0$ and $\mu$, `1.00E-12 <= tol < 1` |
+| `feasibility_tol` | `5.00E-05` | Maximum violation on the reconstructed network in p.u. |
 | `max_iter` | `200` or `500` | Maximum number of BALADIN iterations |
 
 If you omit `max_iter`, `run_distopf` allows 200 iterations up to 1,000
@@ -91,23 +91,23 @@ values `0`, `1` and `2` select these levels, respectively. Timings vary by machi
 
 ```text
 iter          cost     inf_pr     inf_du  log(mu)   alpha_du   alpha_pr max_local
-   1   3.23302E+03    5.1E-02    3.4E+00     -1.0    0.0E+00    0.0E+00         3
-   2   5.52342E+03    8.8E-03    4.1E-01     -1.0    7.2E-01    1.0E+00         1
-   3   5.26995E+03    8.3E-04    3.4E-02     -1.7    1.0E+00    1.0E+00         1
-   4   5.31177E+03    3.5E-17    3.0E-03     -2.5    1.0E+00    1.0E+00         0
-   5   5.31037E+03    6.9E-18    9.0E-04     -3.8    9.8E-01    1.0E+00         0
-   6   5.29911E+03    2.2E-16    7.9E-03     -5.7    6.3E-01    1.0E+00         0
-   7   5.29659E+03    2.1E-17    7.4E-04     -5.7    9.4E-01    9.4E-01         0
-   8   5.29674E+03    6.9E-18    2.6E-03     -5.7    7.3E-01    1.0E+00         0
-   9   5.29672E+03    6.9E-18    2.2E-05     -5.7    1.0E+00    1.0E+00         0
-  10   5.29672E+03    0.0E+00    1.3E-07     -5.7    1.0E+00    1.0E+00         0
-  11   5.29669E+03    0.0E+00    8.4E-05     -8.0    9.9E-01    9.1E-01         0
-  12   5.29669E+03    0.0E+00    6.2E-07     -8.0    1.0E+00    1.0E+00         0
+   1   3.23302E+03   5.09E-02   3.42E+00     -1.0   0.00E+00   0.00E+00         3
+   2   5.52342E+03   8.79E-03   4.15E-01     -1.0   7.25E-01   1.00E+00         1
+   3   5.26995E+03   8.29E-04   3.35E-02     -1.7   1.00E+00   1.00E+00         1
+   4   5.31177E+03   3.47E-17   2.97E-03     -2.5   1.00E+00   1.00E+00         0
+   5   5.31037E+03   6.94E-18   9.03E-04     -3.8   9.82E-01   1.00E+00         0
+   6   5.29911E+03   2.22E-16   7.87E-03     -5.7   6.32E-01   1.00E+00         0
+   7   5.29659E+03   2.08E-17   7.38E-04     -5.7   9.37E-01   9.38E-01         0
+   8   5.29674E+03   6.94E-18   2.61E-03     -5.7   7.30E-01   1.00E+00         0
+   9   5.29672E+03   6.94E-18   2.16E-05     -5.7   1.00E+00   1.00E+00         0
+  10   5.29672E+03   0.00E+00   1.29E-07     -5.7   1.00E+00   1.00E+00         0
+  11   5.29669E+03   0.00E+00   8.35E-05     -8.0   9.90E-01   9.12E-01         0
+  12   5.29669E+03   0.00E+00   6.24E-07     -8.0   1.00E+00   1.00E+00         0
 BALADIN.m | Serial | 2 regions | 2 tie lines
-Converged.  12 iterations, cost 5296.68635982
-Power mismatch 1.07e-07 p.u. | Voltage disagreement 2.22e-16 p.u.
-Serial 1.411E-01 s | Local 1.372E-01 s | Coordinator 3.884E-03 s
-Estimated parallel 8.211E-02 s | Wall time 9.823E-01 s
+Converged.  12 iterations, cost 5.29669E+03
+Power mismatch 1.07E-07 p.u. | Voltage disagreement 2.22E-16 p.u.
+Serial 2.443E-01 s | Local 2.355E-01 s | Coordinator 8.835E-03 s
+Estimated parallel 1.435E-01 s | Wall time 1.387E+00 s
 ```
 
 - `cost` is the total unscaled generation cost. `log(mu)` is the base-10 logarithm of the barrier parameter.
@@ -120,5 +120,5 @@ All print levels retain the [iteration data](walkthrough.md) at full precision.
 ```matlab
 d = results.baladin;
 history = array2table(d.history, 'VariableNames', d.history_columns);
-history(end, :)
+fprintf('Final cost %.5E | KKT residual %.2E\n', history.cost(end), history.kkt(end))
 ```

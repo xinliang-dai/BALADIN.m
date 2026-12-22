@@ -8,4 +8,5 @@ d = results.baladin;
 sizes = accumarray(d.region(d.region>0),1);
 fprintf('Buses per region (min, mean, max)  %d  %.1f  %d\n', ...
     min(sizes), mean(sizes), max(sizes))
-disp([d.regions, d.tie_lines, d.iterations, d.viol])
+fprintf('%d regions | %d tie lines | %d iterations | Violation %.2E p.u.\n', ...
+    d.regions, d.tie_lines, d.iterations, d.viol)

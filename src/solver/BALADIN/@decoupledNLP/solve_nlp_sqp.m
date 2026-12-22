@@ -78,9 +78,9 @@ function [x,s,lam_iq,lam_eq,sens,info] = solve_nlp_sqp(nlp,z,s,lam_iq,lam_eq,lam
     converged = false;
     print_level = nlp.option.print_level > 1;
     if print_level
-        fprintf('\n it     objective    inf_pr   compl    inf_du   lgmu   ||d||   a_pr    a_du  ');
-        fprintf('\n---  ------------- -------- -------- -------- ---- ------- ------- -------');
-        fprintf('\n%3d  %1.7e %1.2e %1.2e %1.2e', i, fval, feascond, compcond, gradcond);
+        fprintf('\n it      objective   inf_pr    compl   inf_du lgmu    ||d||     a_pr     a_du');
+        fprintf('\n---  ------------- -------- -------- -------- ---- -------- -------- --------');
+        fprintf('\n%3d  %13.5E %8.2E %8.2E %8.2E', i, fval, feascond, compcond, gradcond);
     end
 
     while ~converged && i < max_iter
@@ -136,7 +136,7 @@ function [x,s,lam_iq,lam_eq,sens,info] = solve_nlp_sqp(nlp,z,s,lam_iq,lam_eq,lam
             error('baladin:numerical', 'Nonfinite local residual. Check the case and initial point.');
         end
         if print_level
-            fprintf('\n%3d  %1.7e %1.2e %1.2e %1.2e %1.1f %1.1e %1.1e %1.1e', ...
+            fprintf('\n%3d  %13.5E %8.2E %8.2E %8.2E %4.1f %8.2E %8.2E %8.2E', ...
                 i, fval, feascond, compcond, gradcond, log10(mu),norm([dx;ds],inf),alphap, alphad);
         end
         E = max([feascond,gradcond,compcond]);

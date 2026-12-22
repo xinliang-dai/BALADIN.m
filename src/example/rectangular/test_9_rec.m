@@ -55,7 +55,7 @@ problem = parseDistProblem(mpcs,weight);
 A = horzcat(AA{:});
 % Equal copies at the flat start satisfy A*x0 = b. To check power balance
 % separately, set c1 = con{1}(x0{1}) and inspect c1([22 27]). Bus 4
-% still has a reactive mismatch of -0.167 p.u. from line charging.
+% still has a reactive mismatch of -1.67E-01 p.u. from line charging.
 assert(norm(A*vertcat(x0{:})-b,inf) < 1e-12);
 
 %% Configure serial BALADIN
@@ -92,7 +92,7 @@ consensus = norm(A*xopt-b,inf);
 [xref,fref] = problem.run_centralized_opf('matpower','rectangular');
 state_error = norm(xref-xopt,inf);
 cost_error = abs(logg.fval(end)-fref);
-fprintf('Maximum state error %.3g p.u., cost gap %.3g, consensus %.3g p.u.\n', ...
+fprintf('Maximum state error %.2E p.u., cost gap %.2E, consensus %.2E p.u.\n', ...
     state_error,cost_error,consensus);
 assert(state_error < 1e-5 && cost_error < 1e-4 && consensus < option.tol);
 % Optional interactive comparison of every iterate against MIPS

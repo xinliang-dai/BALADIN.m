@@ -21,7 +21,7 @@ at `k = 1` if the variables are already in the workspace.
 run('src/example/rectangular/test_9_rec.m')
 k = 1;
 r = A*logg.X(:, k) - b;
-[r(6), r(8), norm(r, inf)]
+fprintf('Real %.2E | Imaginary %.2E | Maximum %.2E p.u.\n', r(6), r(8), norm(r,inf))
 logg.iter_local(:, k)
 ```
 
@@ -33,7 +33,7 @@ logg.iter_local(:, k)
 
 All voltage copies agree at the flat start. After three SQP steps in
 each region, the real and imaginary voltage mismatches at bus 4 are
-approximately −0.0049 and −0.0509 p.u., respectively. The imaginary
+approximately `-4.92E-03` and `-5.09E-02` p.u., respectively. The imaginary
 component has the largest absolute mismatch in the network.
 
 ## 1. Solve the decoupled barrier problems
@@ -245,7 +245,7 @@ beta_p = logg.alpha(k+1, 2)';
 before = A*logg.X(:, k) - b;
 after = A*logg.Y(:, k) - b;
 err = after - before .* (1 - beta_p);
-assert(max(abs(err(:))) < 1e-9)
+assert(max(abs(err(:))) < 1.00E-09)
 assert(isequal(logg.Y(:, k), logg.Z(:, k+1)))
 assert(isequal(logg.X(:, end), xopt))
 ```

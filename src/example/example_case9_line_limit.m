@@ -18,11 +18,11 @@ before = hypot(base.branch(5, [PF PT]), base.branch(5, [QF QT]));
 after = hypot(limited.branch(5, [PF PT]), limited.branch(5, [QF QT]));
 bus2 = base.gen(:, GEN_BUS) == 2;
 
-fprintf('                         Original    Limited\n')
-fprintf('Bus 6 end (MVA)        %10.3f %10.3f\n', before(1), after(1))
-fprintf('Bus 7 end (MVA)        %10.3f %10.3f\n', before(2), after(2))
-fprintf('Bus 2 output (MW)      %10.3f %10.3f\n', base.gen(bus2, PG), limited.gen(bus2, PG))
-fprintf('Generation cost        %10.3f %10.3f\n', base.f, limited.f)
+fprintf('%35s %12s\n', 'Original', 'Limited')
+fprintf('Bus 6 end (MVA)        %12.3f %12.3f\n', before(1), after(1))
+fprintf('Bus 7 end (MVA)        %12.3f %12.3f\n', before(2), after(2))
+fprintf('Bus 2 output (MW)      %12.3f %12.3f\n', base.gen(bus2, PG), limited.gen(bus2, PG))
+fprintf('Generation cost        %12.5E %12.5E\n', base.f, limited.f)
 fprintf('Cost increase %.2f%%\n', 100 * (limited.f - base.f) / base.f)
 
 % These two checks are specific to the 20 MVA experiment.
