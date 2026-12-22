@@ -1,10 +1,8 @@
 # BALADIN.m [![Documentation](https://img.shields.io/badge/docs-user%20guide-11665e?logo=readthedocs&logoColor=white)](https://xinliang-dai.github.io/BALADIN.m/) [![Benchmarks by number of regions](https://img.shields.io/badge/benchmarks-by%20region%20count-285785)](https://xinliang-dai.github.io/BALADIN.m/convergence.html)
 
-BALADIN.m [v1.1](https://xinliang-dai.github.io/BALADIN.m/release-notes.html)
-extends MATPOWER to solve distributed AC optimal power flow
-with Barrier ALADIN. This release solves the regions one at a time.
-The paper used a parallel implementation. See
-[how to read the times](https://xinliang-dai.github.io/BALADIN.m/results.html#computing-times).
+BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
+with Barrier ALADIN. [Version 1.1](https://xinliang-dai.github.io/BALADIN.m/release-notes.html)
+solves the regional problems sequentially.
 
 ## Quick start
 
@@ -412,6 +410,10 @@ for a MATPOWER case, use the optional
 
 If you use BALADIN.m in your research, please cite our [paper](https://arxiv.org/abs/2503.24086),
 accepted for publication in *IEEE Transactions on Power Systems*.
+
+The paper reports times measured with a parallel implementation.
+BALADIN.m v1.1 [estimates parallel time](https://xinliang-dai.github.io/BALADIN.m/results.html#computing-times)
+from a sequential run.
 
 ```bibtex
 @misc{dai2025distributedacopf,
