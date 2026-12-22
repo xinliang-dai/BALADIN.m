@@ -5,6 +5,7 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
 
 from sphinx.cmd.build import main as build
 
@@ -63,6 +64,30 @@ def check_links(pages):
     print(f"Checked {checked} local links and assets across {len(pages)} HTML pages, CSS and both READMEs.")
 
 
+def readme_table(path, index):
+    """Read the HTML tables used for grouped column headings on GitHub."""
+    blocks = re.findall(r"<table>.*?</table>", path.read_text(encoding="utf-8"), re.S)
+    if len(blocks) != 3:
+        raise SystemExit(f"Expected three result tables in {path}")
+    table = ElementTree.fromstring(blocks[index])
+    groups, columns = table.findall("thead/tr")
+    spans = [(cell.text, int(cell.get("colspan", 1))) for cell in groups]
+    expected = [
+        [("Case", 1), ("Regions", 1), ("BALADIN", 2), ("MIPS", 2)],
+        [("Case", 1), ("Regions", 1), ("BALADIN", 3), ("MIPS", 2)],
+        [("Case", 1), ("MIPS", 1), ("BALADIN", len(columns))],
+    ]
+    if (spans != expected[index] or len(columns) != sum(n for _, n in spans[2:])
+            or any(cell.get("rowspan") != "2" for cell in groups[:2])):
+        raise SystemExit(f"Check the solver headings in README table {index + 1}")
+    rows = []
+    for row in table.findall("tbody/tr"):
+        if row[0].find("code") is None or row.find(".//a") is not None:
+            raise SystemExit("Use unlinked case names in the README tables.")
+        rows.append([" ".join(map(str.strip, cell.itertext())) for cell in row])
+    return [cell.text for cell in columns], rows
+
+
 def example_tables(path):
     """Match each timing row to the example and partition in the cost table."""
     text = path.read_text(encoding="utf-8")
@@ -71,21 +96,33 @@ def example_tables(path):
         if text.count(header) != 1:
             raise SystemExit(f"Expected one table containing {header} in {path}")
         lines = text.split(header, 1)[1].split("\n\n", 1)[0].splitlines()
-        return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
+        return [[cell.strip().strip("`").replace("**", "") for cell in line.strip("|").split("|")]
+                for line in lines[2:]]
 
-    costs = rows("| Regions | BALADIN obj. |")
-    times = rows("| Case | Regions | BALADIN iter. | Serial (s) | Parallel est. (s) | MIPS iter. | MIPS OPF (s) |")
+    if path.name == "README.md":
+        cost_labels, costs = readme_table(path, 0)
+        time_labels, times = readme_table(path, 1)
+        if cost_labels != ["Cost", "Violation (p.u.)"] * 2:
+            raise SystemExit("Check the README cost and violation headings.")
+        if time_labels != ["Iterations", "Serial (s)", "Parallel est. (s)", "Iterations", "OPF (s)"]:
+            raise SystemExit("Check the README timing headings.")
+    else:
+        costs = rows("| Regions | BALADIN obj. |")
+        times = rows("| Case | Regions | BALADIN iter. | Serial (s) | Parallel est. (s) | MIPS iter. | MIPS OPF (s) |")
+        for cost in costs:
+            if not cost[0].startswith("example_case"):
+                raise SystemExit(f"Expected a MATLAB example script in {path}")
+            cost[0] = cost[0].removeprefix("example_")
     if len(costs) != 6 or len(times) != 6:
         raise SystemExit(f"Expected six cost rows and six timing rows in {path}")
     for cost, timing in zip(costs, times):
-        # The README links to each script. The guide gives its MATLAB name.
-        script = re.search(r"example_(case\w+)", cost[0])
-        if not script or len(cost) != 6 or len(timing) != 7:
+        if len(cost) != 6 or len(timing) != 7:
             raise SystemExit(f"Check the example columns in {path}")
         name, regions, baladin, serial, estimate, mips, opf = timing
-        cost[0] = script.group(1)
-        if [name.strip("`"), regions] != cost[:2]:
+        if [name, regions] != cost[:2]:
             raise SystemExit(f"Case or region count differs for {name} in {path}")
+        if not (ROOT / "src/example" / f"example_{name}.m").is_file():
+            raise SystemExit(f"Missing MATLAB example for {name}")
         if not all(count.isdigit() for count in (regions, baladin, mips)):
             raise SystemExit(f"Check the counts for {name} in {path}")
         if not all(re.fullmatch(r"\d+\.\d{4}", t) for t in (serial, estimate, opf)):
@@ -96,7 +133,14 @@ def example_tables(path):
 
 
 def table(path):
-    """Read the benchmark rows, allowing the two files to use different relative paths."""
+    """Only the guide links individual cases to downloadable CSV files."""
+    if path.name == "README.md":
+        columns, data = readme_table(path, 2)
+        rows = {name: cells for name, *cells in data}
+        if len(rows) != len(data):
+            raise SystemExit("Repeated benchmark case in README.md")
+        return columns, rows
+
     text = path.read_text(encoding="utf-8")
     header = "| Case | MIPS |"
     if header not in text:

@@ -27,15 +27,6 @@ assert(flag, results.baladin.message)
 fprintf('Generation cost %.5E\n', results.f)
 ```
 
-Expect **Generation cost 5.29669E+03**. The example prints the cost only if
-the solver converged and the network passed its checks.
-[Read the results](docs/results.md) or get help with
-[setup](docs/install.md) and [solver errors](docs/troubleshooting.md).
-
-Next, [lower a line limit in case9](docs/line-limit.md) and see why
-generation cost rises. Run `example_case9_line_limit` after setup to
-compare the two solutions.
-
 <details>
 <summary>Show the solver iterations</summary>
 
@@ -70,6 +61,15 @@ explains each column. This log and the comparison below come from separate runs.
 
 </details>
 
+Expect **Generation cost 5.29669E+03**. The example prints the cost only if
+the solver converged and the network passed its checks.
+[Read the results](docs/results.md) or get help with
+[setup](docs/install.md) and [solver errors](docs/troubleshooting.md).
+
+Next, [lower a line limit in case9](docs/line-limit.md) and see why
+generation cost rises. Run `example_case9_line_limit` after setup to
+compare the two solutions.
+
 ## Compare BALADIN with MIPS
 
 [MIPS](https://matpower.org/documentation/dev-manual/introduction.html)
@@ -94,17 +94,57 @@ only when both solvers pass. On `case9`, both costs round to `5.29669E+03`,
 but the relative gap is `2.98E-08` using the full values.
 See [how to read the comparison](docs/benchmarks.md#compare-with-mips).
 
-In the summary below, **Obj.** is generation cost and **Viol.** is the
-largest violation in per unit. The limit is `5.00E-05` before rounding.
+**Cost** is the total generation cost. **Violation** is the largest network
+violation in per unit (p.u.). The limit is `5.00E-05` before rounding.
 
-| Case | Regions | BALADIN obj. | BALADIN viol. | MIPS obj. | MIPS viol. |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [case9](src/example/example_case9.m) | 2 | 5.29669E+03 | 1.07E-07 | 5.29669E+03 | 5.66E-07 |
-| [case118](src/example/example_case118.m) | 5 | 1.29661E+05 | 8.27E-06 | 1.29661E+05 | 4.69E-07 |
-| [case300](src/example/example_case300.m) | 10 | 7.19725E+05 | 7.20E-07 | 7.19725E+05 | 2.76E-06 |
-| [case3375wp](src/example/example_case3375wp.m) | 20 | 7.41208E+06 | 1.81E-07 | 7.41207E+06 | 1.24E-07 |
-| [case13659pegase](src/example/example_case13659pegase.m) | 40 | 3.86115E+05 | 2.47E-07 | 3.86117E+05 **Failed check** | 8.23E-05 |
-| [case_ACTIVSg70k](src/example/example_case_ACTIVSg70k.m) | 200 | 1.64395E+07 | 3.62E-07 | **✗** Numerical failure | 1.68E-01 |
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" scope="col">Case</th>
+      <th rowspan="2" scope="col">Regions</th>
+      <th colspan="2" scope="colgroup">BALADIN</th>
+      <th colspan="2" scope="colgroup">MIPS</th>
+    </tr>
+    <tr>
+      <th scope="col">Cost</th><th scope="col">Violation (p.u.)</th>
+      <th scope="col">Cost</th><th scope="col">Violation (p.u.)</th>
+    </tr>
+  </thead>
+  <tbody align="right">
+    <tr>
+      <th scope="row" align="left"><code>case9</code></th><td>2</td>
+      <td>5.29669E+03</td><td>1.07E-07</td>
+      <td>5.29669E+03</td><td>5.66E-07</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case118</code></th><td>5</td>
+      <td>1.29661E+05</td><td>8.27E-06</td>
+      <td>1.29661E+05</td><td>4.69E-07</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case300</code></th><td>10</td>
+      <td>7.19725E+05</td><td>7.20E-07</td>
+      <td>7.19725E+05</td><td>2.76E-06</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case3375wp</code></th><td>20</td>
+      <td>7.41208E+06</td><td>1.81E-07</td>
+      <td>7.41207E+06</td><td>1.24E-07</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case13659pegase</code></th><td>40</td>
+      <td>3.86115E+05</td><td>2.47E-07</td>
+      <td>3.86117E+05<br/><strong>Failed check</strong></td><td>8.23E-05</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg70k</code></th><td>200</td>
+      <td>1.64395E+07</td><td>3.62E-07</td>
+      <td><strong>✗</strong> Numerical failure</td><td>1.68E-01</td>
+    </tr>
+  </tbody>
+</table>
+
+The [examples folder](src/example) contains a MATLAB script for each case.
 
 On `case13659pegase`, the MIPS violation exceeded the limit. Exclude that
 cost from comparisons. On `case_ACTIVSg70k`, the table shows the last
@@ -115,14 +155,52 @@ violation measured when MIPS stopped.
 These times come from one run of `test_distopf('all')`. They vary by
 machine and from run to run. **This release runs BALADIN serially.**
 
-| Case | Regions | BALADIN iter. | Serial (s) | Parallel est. (s) | MIPS iter. | MIPS OPF (s) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `case9` | 2 | 12 | 0.1328 | 0.0786 | 11 | 0.1997 |
-| `case118` | 5 | 17 | 0.1347 | 0.0406 | 14 | 0.1420 |
-| `case300` | 10 | 30 | 0.4894 | 0.0987 | 18 | 0.1884 |
-| `case3375wp` | 20 | 33 | 4.4272 | 0.5986 | 30 | 2.7732 |
-| `case13659pegase` | 40 | 74 | 26.9079 | 2.6142 | 44 | 11.3581 |
-| `case_ACTIVSg70k` | 200 | 70 | 197.3839 | 22.0089 | 38 | 64.5517 |
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" scope="col">Case</th>
+      <th rowspan="2" scope="col">Regions</th>
+      <th colspan="3" scope="colgroup">BALADIN</th>
+      <th colspan="2" scope="colgroup">MIPS</th>
+    </tr>
+    <tr>
+      <th scope="col">Iterations</th><th scope="col">Serial (s)</th><th scope="col">Parallel est. (s)</th>
+      <th scope="col">Iterations</th><th scope="col">OPF (s)</th>
+    </tr>
+  </thead>
+  <tbody align="right">
+    <tr>
+      <th scope="row" align="left"><code>case9</code></th><td>2</td>
+      <td>12</td><td>0.1328</td><td>0.0786</td>
+      <td>11</td><td>0.1997</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case118</code></th><td>5</td>
+      <td>17</td><td>0.1347</td><td>0.0406</td>
+      <td>14</td><td>0.1420</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case300</code></th><td>10</td>
+      <td>30</td><td>0.4894</td><td>0.0987</td>
+      <td>18</td><td>0.1884</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case3375wp</code></th><td>20</td>
+      <td>33</td><td>4.4272</td><td>0.5986</td>
+      <td>30</td><td>2.7732</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case13659pegase</code></th><td>40</td>
+      <td>74</td><td>26.9079</td><td>2.6142</td>
+      <td>44</td><td>11.3581</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg70k</code></th><td>200</td>
+      <td>70</td><td>197.3839</td><td>22.0089</td>
+      <td>38</td><td>64.5517</td>
+    </tr>
+  </tbody>
+</table>
 
 BALADIN passed all six cases. MIPS passed the first four.
 **The last two MIPS times are for unsuccessful runs.**
@@ -142,45 +220,175 @@ It passed every saved split on 22 networks, some on 3 and none on 4.
 MIPS solves each network once and passed **22 of 29 networks**.
 
 For each region count, we tried up to three [KaHIP seeds](docs/benchmarks.md#how-we-chose-the-partitions).
-The table counts one saved split per network and region count.
+The numbers under **BALADIN** are region counts. Each cell shows the
+result for one saved split.
 
 **✓** Converged and feasible · **✗** Failed · **–** Outside the partition grid
 
-| Case | MIPS | 2 | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 150 | 200 | 250 | 300–700 |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [case118](src/data/partitions/case118.csv) | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case118zh](src/data/partitions/case118zh.csv) | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case136ma](src/data/partitions/case136ma.csv) | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case141](src/data/partitions/case141.csv) | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case145](src/data/partitions/case145.csv) | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case_ACTIVSg200](src/data/partitions/case_ACTIVSg200.csv) | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case300](src/data/partitions/case300.csv) | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case_ACTIVSg500](src/data/partitions/case_ACTIVSg500.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case1197](src/data/partitions/case1197.csv) | **✗** | **✗** | **✗** | **✗** | **✗** | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case1354pegase](src/data/partitions/case1354pegase.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – |
-| [case1888rte](src/data/partitions/case1888rte.csv) | **✗** | ✓ | **✗** | **✗** | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – | – |
-| [case_ACTIVSg2000](src/data/partitions/case_ACTIVSg2000.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – |
-| [case2383wp](src/data/partitions/case2383wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – |
-| [case2736sp](src/data/partitions/case2736sp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
-| [case2737sop](src/data/partitions/case2737sop.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
-| [case2746wop](src/data/partitions/case2746wop.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
-| [case2746wp](src/data/partitions/case2746wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
-| [case2869pegase](src/data/partitions/case2869pegase.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – | – |
-| [case3012wp](src/data/partitions/case3012wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – |
-| [case3120sp](src/data/partitions/case3120sp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – |
-| [case3375wp](src/data/partitions/case3375wp.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – | – | – | – | – |
-| [case6468rte](src/data/partitions/case6468rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
-| [case6470rte](src/data/partitions/case6470rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
-| [case6495rte](src/data/partitions/case6495rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
-| [case6515rte](src/data/partitions/case6515rte.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
-| [case9241pegase](src/data/partitions/case9241pegase.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **✗** | – | – | – |
-| [case13659pegase](src/data/partitions/case13659pegase.csv) | **✗** | ✓ | ✓ | **✗** | ✓ | ✓ | ✓ | **✗** | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | – |
-| [case_ACTIVSg25k](src/data/partitions/case_ACTIVSg25k.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – |
-| [case_ACTIVSg70k](src/data/partitions/case_ACTIVSg70k.csv) | **✗** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" scope="col">Case</th>
+      <th rowspan="2" scope="col">MIPS</th>
+      <th colspan="16" scope="colgroup">BALADIN</th>
+    </tr>
+    <tr>
+      <th scope="col">2</th><th scope="col">5</th><th scope="col">10</th><th scope="col">20</th><th scope="col">30</th><th scope="col">40</th><th scope="col">50</th><th scope="col">60</th>
+      <th scope="col">70</th><th scope="col">80</th><th scope="col">90</th><th scope="col">100</th><th scope="col">150</th><th scope="col">200</th><th scope="col">250</th><th scope="col">300–700</th>
+    </tr>
+  </thead>
+  <tbody align="center">
+    <tr>
+      <th scope="row" align="left"><code>case118</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case118zh</code></th><td><strong>✗</strong></td>
+      <td><strong>✗</strong></td><td><strong>✗</strong></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case136ma</code></th><td><strong>✗</strong></td>
+      <td><strong>✗</strong></td><td><strong>✗</strong></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case141</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case145</code></th><td><strong>✗</strong></td>
+      <td><strong>✗</strong></td><td><strong>✗</strong></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg200</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case300</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg500</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case1197</code></th><td><strong>✗</strong></td>
+      <td><strong>✗</strong></td><td><strong>✗</strong></td><td><strong>✗</strong></td><td><strong>✗</strong></td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case1354pegase</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case1888rte</code></th><td><strong>✗</strong></td>
+      <td>✓</td><td><strong>✗</strong></td><td><strong>✗</strong></td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg2000</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case2383wp</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case2736sp</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case2737sop</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case2746wop</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case2746wp</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case2869pegase</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case3012wp</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case3120sp</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case3375wp</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case6468rte</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case6470rte</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case6495rte</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case6515rte</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case9241pegase</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><strong>✗</strong></td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case13659pegase</code></th><td><strong>✗</strong></td>
+      <td>✓</td><td>✓</td><td><strong>✗</strong></td><td>✓</td><td>✓</td><td>✓</td><td><strong>✗</strong></td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg25k</code></th><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left"><code>case_ACTIVSg70k</code></th><td><strong>✗</strong></td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+      <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+    </tr>
+  </tbody>
+</table>
 
-We used [KaHIP](docs/third-party.md#kahip) to partition all 29 networks.
-Each case links to its preprocessed CSV. Each row gives the region count,
-the number of tie lines and one region label per bus in MATPOWER order.
+The [partitions folder](src/data/partitions) contains one CSV file per
+network. Each row gives the region count, the number of tie lines and
+one region label per bus in MATPOWER order.
 
 For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 50.
 
