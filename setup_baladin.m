@@ -12,12 +12,15 @@ function restore = setup_baladin()
 
 root = fileparts(mfilename('fullpath'));
 src = fullfile(root,'src');
+app = fullfile(src,'app');
+opf = fullfile(app,'create_OPF');
 solver = fullfile(src,'solver','BALADIN');
 if nargout
     previous = path;
     restore = onCleanup(@() path(previous));
 end
-% The optional KaHIP class and the case readers share the app folder.
-addpath(root, fullfile(src,'app'), fullfile(src,'example'), ...
-    fullfile(src,'test'), solver, fullfile(solver,'option'), '-begin');
+% Match the folder order in baladin_path so repeated solves keep the same path.
+addpath(app, opf, fullfile(opf,'rectangular'), solver, ...
+    fullfile(solver,'aux_func'), fullfile(solver,'option'), ...
+    root, fullfile(src,'example'), fullfile(src,'test'), '-begin');
 end
