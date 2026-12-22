@@ -20,8 +20,14 @@ the solution. If you request a missing count, MATLAB lists the available counts.
 
 ## Supply a vector
 
-For modified data, supply one label per input bus row. Labels on the
-in-service buses must run from 1 to the number of regions.
+When you pass a case structure, supply one label per row of `mpc.bus`,
+including rows MATPOWER will remove. `region(i)` belongs to row `i`.
+For example, the first bus in `case3375wp` has ID 10000. Its label is
+`region(1)`. If you reorder the bus rows, reorder the labels with them.
+
+Use at least two regions. The in-service buses must use every label from
+1 to the number of regions. In the returned `results.baladin.region`,
+a zero marks a bus that MATPOWER excluded.
 
 ```matlab
 region = [1 2 3 1 1 3 3 2 2]';
@@ -29,6 +35,10 @@ region = [1 2 3 1 1 3 3 2 2]';
 assert(flag, results.baladin.message)
 results.baladin.region
 ```
+
+Passing a vector selects a flat start by default. To repeat a run that
+used a saved count, pass `struct('start','case')` as the third argument,
+as in the [line-limit example](line-limit.md).
 
 Passing `[]` uses the original `BUS_AREA` column. Omitting the second
 input selects a named example when available, otherwise `BUS_AREA`.
@@ -44,4 +54,5 @@ Read the labels before calling `ext2int`, which may remove buses.
 [region,ties] = MatPowerCasefile.read_partition('case118',118,5);
 ```
 
-To generate another partition, see [third-party support](third-party.md).
+See [how we chose each saved split](benchmarks.md#how-we-chose-the-partitions)
+or [generate another partition](third-party.md#generate-a-partition).

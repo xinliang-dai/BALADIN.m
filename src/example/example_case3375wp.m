@@ -7,7 +7,7 @@ assert(flag, results.baladin.message)
 define_constants;
 [~,ends] = ismember(results.branch(:,[F_BUS T_BUS]),results.bus(:,BUS_I));
 region = results.baladin.region;
-% MATPOWER excludes one bus in this case. Its region label is zero.
+% Ignore offline branches and any endpoints excluded by MATPOWER.
 active = results.branch(:,BR_STATUS)>0 & all(region(ends)>0,2);
 ties = active & region(ends(:,1))~=region(ends(:,2));
 assert(nnz(ties)==results.baladin.tie_lines)

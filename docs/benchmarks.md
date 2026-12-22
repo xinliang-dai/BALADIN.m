@@ -76,9 +76,20 @@ The two solvers share the starting voltages (`start`), iteration limit
 
 The report includes `baladin_iterations` and `mips_iterations`.
 `baladin_serial_s` sums regional and coordination times.
-`baladin_parallel_est_s` estimates the time with one worker per region.
+`baladin_parallel_est_s` is an [estimate from the serial run](results.md#computing-times).
 `mips_time_s` is the elapsed time reported by MATPOWER's `runopf`,
 including model setup and result processing. All times are in seconds.
+
+## How we chose the partitions
+
+For each network and region count, we tried [KaHIP](third-party.md#kahip)
+seeds 0, 1 and 2 in that order. We saved the first split that passed
+BALADIN's checks. If all three failed, we saved the split from seed 2
+and marked it as failed.
+
+The [convergence table](convergence.md) counts each saved split once.
+It cannot tell you how often a random split would pass. To repeat a
+row, use the saved labels. The CSV does not record the seed or earlier trials.
 
 ## Partition grid
 
@@ -90,6 +101,3 @@ in-service buses divided by the number of regions must meet the minimum below.
 | 101–999 | 20 |
 | 1,000–10,000 | 50 |
 | Above 10,000 | 100 |
-
-We tried [KaHIP](third-party.md#kahip) seeds 0, 1 and 2 in order and stopped
-at the first pass. When all three failed, we kept the assignment from seed 2.

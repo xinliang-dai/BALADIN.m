@@ -23,14 +23,16 @@ opt = struct('start', 'case', 'print_level', 0);
 assert(flag, base.baladin.message)
 ```
 
-The `2` selects the saved two-region split. The `assert` line stops the
-example if the solver fails to converge or the network fails its checks.
-If that happens, [read the message](troubleshooting.md) before continuing.
+The `2` selects the saved two-region split. If `assert` stops the example,
+[check the failed run](troubleshooting.md#the-solver-returns-a-false-flag)
+before comparing costs.
 
 ## 2. Change one rating and solve again
 
 Load a fresh copy of the input data. Set `RATE_A` in row 5 of the branch
-table to 20 MVA. The original file stays unchanged.
+table to 20 MVA. The original file stays unchanged. This limits the power
+flow. [Branch angle limits](troubleshooting.md#branch-angle-limits) are
+a separate constraint that this release cannot enforce.
 
 ```matlab
 mpc = loadcase('case9');
@@ -39,9 +41,10 @@ mpc.branch(5, RATE_A) = 20;
 assert(flag, limited.baladin.message)
 ```
 
-With a case name, BALADIN can look up the saved split by region count.
-With edited data, pass [one region label per bus row](partitions.md#supply-a-vector).
-We kept the bus rows in the same order, so we can reuse `base.baladin.region`.
+The second call passes the edited case, so it needs
+[one region label per bus row](partitions.md#supply-a-vector). Only the
+line rating changed. The bus rows are still in the same order, so we can
+reuse `base.baladin.region`. Both calls use `start = 'case'`.
 To check both solves afterward, type `[base.success, limited.success]`.
 Both values should be `1`.
 

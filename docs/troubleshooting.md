@@ -22,12 +22,22 @@ last three to one [MATPOWER installation](https://matpower.org/).
 | --- | --- |
 | `baladin:matpower` | Check that MATLAB can find [MATPOWER](https://matpower.org/). |
 | `baladin:option` | Check [option names and values](options.md). |
-| `baladin:region` | Choose a [region count](partitions.md) for a case name, or supply consecutive labels starting at 1 in bus row order. |
+| `baladin:region` | Choose a [saved count](partitions.md) for a case name. For an edited case, check [label order](partitions.md#supply-a-vector). |
 | `baladin:internal` | Change equipment status before converting to internal numbering. |
 | `baladin:network` | Use one connected network, one reference bus and at least one online generator. |
 | `baladin:cost` | Specify an active-power polynomial of degree at most two per generator. |
-| `baladin:angleLimits` | The serial model accepts unrestricted angle differences. Both limits must be zero or span at least −360° to 360°. |
+| `baladin:angleLimits` | Check the [branch angle limits](#branch-angle-limits) on in-service lines. |
 | `baladin:numerical` | Check bounds, initial voltages and the last printed iterations. The solve may stop before returning a result. |
+
+## Branch angle limits
+
+BALADIN supports the MVA rating `RATE_A`. It cannot enforce a limit such
+as ±30° on the voltage angle difference across a branch. For each
+in-service branch, `ANGMIN` and `ANGMAX` must both be zero, or `ANGMIN`
+must be at most −360° and `ANGMAX` at least 360°.
+
+If a branch needs a tighter angle limit, keep it in the case and use a
+solver that supports it. Removing the limit changes the problem.
 
 ## The solver returns a false flag
 
@@ -43,10 +53,15 @@ fprintf('KKT residual %.2E | mu %.2E | Violation %.2E p.u.\n', d.kkt, d.mu, d.vi
 history = array2table(d.history, 'VariableNames', d.history_columns);
 ```
 
-Inspect `history` for each iteration and `d.checks` for the final violations.
+If `flag` is false, leave this run out of cost comparisons. Inspect
+`history` for each iteration and `d.checks` for the final violations.
 If the residuals still decrease at the iteration limit, increase `max_iter`.
 If they stagnate, check the [initial voltages and scaling](options.md).
 If `d.converged` is true, inspect the [physical violations](results.md).
+
+A numerical error can stop the solver before it returns a result.
+In a [comparison](benchmarks.md#compare-with-mips), read `baladin_status`
+and `baladin_message` for the reason.
 
 ## Comparison with MATPOWER
 

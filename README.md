@@ -2,6 +2,7 @@
 
 BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
 with Barrier ALADIN. This release solves the regions one at a time.
+The paper used a parallel implementation. See [how to read the times](docs/results.md#computing-times).
 
 ## Quick start
 
@@ -64,7 +65,7 @@ Serial 2.443E-01 s | Local 2.355E-01 s | Coordinator 8.835E-03 s
 Estimated parallel 1.435E-01 s | Wall time 1.387E+00 s
 ```
 
-The [iteration guide](https://xinliang-dai.github.io/BALADIN.m/options.html#read-the-iteration-log)
+The [iteration guide](docs/options.md#read-the-iteration-log)
 explains each column. Timings vary by machine.
 
 </details>
@@ -109,7 +110,12 @@ violation measured when MIPS stopped.
 
 ## Benchmarks by number of regions
 
-BALADIN passed **201 of 216 partitions**. MIPS passed **22 of 29 cases**.
+BALADIN passed **201 of 216 saved partitions** across 29 networks.
+It passed every saved split on 22 networks, some on 3 and none on 4.
+MIPS solves each network once and passed **22 of 29 networks**.
+
+For each region count, we tried up to three [KaHIP seeds](docs/benchmarks.md#how-we-chose-the-partitions).
+The table counts one saved split per network and region count.
 
 **✓** Converged and feasible · **✗** Failed · **–** Outside the partition grid
 
@@ -151,7 +157,7 @@ the number of tie lines and one region label per bus in MATPOWER order.
 
 For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 50.
 
-[Run the benchmarks](docs/benchmarks.md) · [Test conditions and excluded cases](https://xinliang-dai.github.io/BALADIN.m/convergence.html#test-conditions)
+[Run the benchmarks](docs/benchmarks.md) · [Test conditions and excluded cases](docs/convergence.md#test-conditions)
 
 ## Third-party support
 

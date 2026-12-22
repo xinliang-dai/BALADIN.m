@@ -1,6 +1,16 @@
 # Convergence by region count
 
-BALADIN passed 201 of **216 partitions on 29 MATPOWER 8.1 cases**. MIPS passed 22 cases.
+BALADIN passed **201 of 216 saved partitions** across 29 MATPOWER 8.1 networks.
+It passed every saved split on 22 networks, some on 3 and none on 4.
+MIPS solves the whole network once and passed **22 of 29 networks**.
+
+The two groups of 22 differ. On `case9241pegase`, MIPS passed and
+BALADIN failed only at 150 regions, passing the other 12 splits.
+On `case_ACTIVSg70k`, BALADIN passed all 24 splits and MIPS failed.
+
+Each BALADIN result covers [one selected split](benchmarks.md#how-we-chose-the-partitions)
+for a network and region count. The **300–700** column combines nine
+passing splits of `case_ACTIVSg70k`, in steps of 50.
 
 **✓** Converged and feasible · **✗** Failed · **–** Outside the partition grid
 
@@ -36,11 +46,9 @@ BALADIN passed 201 of **216 partitions on 29 MATPOWER 8.1 cases**. MIPS passed 2
 | [case_ACTIVSg25k](../src/data/partitions/case_ACTIVSg25k.csv) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – |
 | [case_ACTIVSg70k](../src/data/partitions/case_ACTIVSg70k.csv) | **✗** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-We used [KaHIP](third-party.md#kahip) to partition all 29 networks.
-Select a case to download its preprocessed CSV. Each row gives the region
-count, the number of tie lines and one region label per bus in MATPOWER order.
-
-For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 50.
+Select a case name to download its [partition CSV](partitions.md#read-a-saved-assignment).
+Each row gives the region count, the number of tie lines and one label
+per input bus row.
 
 ## Test conditions
 

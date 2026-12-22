@@ -65,6 +65,11 @@ in magnitude.
 
 ## Computing times
 
+Use `results.baladin.et.wall` for the elapsed time of a call to
+`run_distopf`. This release solves the regions one at a time.
+Section V-A of the [paper](citation.md) describes the parallel
+implementation used for its timings, with CasADi and MA57.
+
 ```matlab
 t = results.baladin.et;
 serial_s = t.local_total + t.global_total;          % results.et
@@ -76,9 +81,10 @@ Each column of `t.local` contains the regional times for one iteration,
 including condensing and step recovery. `t.global` records the coordination
 time, which is zero at the final evaluation.
 
-`t.parallel_estimate` sums the slowest regional time and the coordination
-time at each iteration. It assumes one worker per region and excludes
-communication, synchronization and startup. All solves run in serial.
+`t.parallel_estimate` uses measurements from the serial run. At each
+iteration it adds the slowest regional time to the coordination time.
+It assumes one worker per region and excludes communication,
+synchronization and startup.
 
 `t.loop` measures the iteration loop including logging. `t.wall` measures
 the full solve from case loading through reconstruction and feasibility checks.

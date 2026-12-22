@@ -5,15 +5,27 @@ function syntax and the Markdown pages for the model and examples.
 [MATPOWER's documentation](https://matpower.org/doc/howto/builddocs.html)
 uses the same Sphinx MATLAB domain.
 
-## Build the website
+## Build and check the website
 
-Run from the project root. Only the documentation build requires Python.
+Only the documentation build requires Python. We tested Python 3.12.
+From the project root, install the documentation packages once.
 
 ```sh
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install -r docs/requirements.txt
-.venv-docs/bin/python -m sphinx -E -n -W -b html -d docs/_build/doctrees docs docs/_build/html
 ```
+
+After each edit, run this command.
+
+```sh
+.venv-docs/bin/python docs/check_guide.py
+```
+
+The [checker](check_guide.py) rebuilds with Sphinx warnings treated as
+errors. It checks local links, compares the 29 CSV downloads and the
+line-limit script with their sources, and recounts the published results.
+It runs offline. Run the [MATLAB tests](testing.md) separately to check
+the solver.
 
 Open `docs/_build/html/index.html` in this checkout. Rebuild after editing
 MATLAB help. [conf.py](conf.py) copies the driver, options and test function
