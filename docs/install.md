@@ -1,20 +1,47 @@
 # Installation
 
-MATLAB and MATPOWER are required. [Install MATPOWER](https://matpower.org/about/get-started/)
-before running BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
-The serial solver requires no additional MATLAB toolboxes.
+You need MATLAB and [MATPOWER](https://matpower.org/about/get-started/).
+We tested MATLAB R2025a with MATPOWER 8.1. The examples run without
+additional MATLAB toolboxes. They include the [region assignments](partitions.md).
+[KaHIP](third-party.md) is optional for creating new ones.
 
-Set MATLAB's current folder to the project root, where `setup_baladin.m`
-is located. Run `setup_baladin` once per MATLAB session. You can then
-run the solver and tests from any folder.
+## Set up BALADIN.m
+
+Download [BALADIN.m](https://github.com/xinliang-dai/BALADIN.m) and unzip it,
+or use your existing copy. In MATLAB, set **Current Folder** to the folder
+containing `README.md` and `src`. From there, run the command for your copy
+once per MATLAB session.
+
+| Location of the setup file | Command |
+| --- | --- |
+| `setup_baladin.m` next to `README.md` (current version) | `setup_baladin` |
+| `src/setup_baladin.m` (v1 download) | `addpath('src'); setup_baladin` |
+
+## Check the installation
+
+You can now run BALADIN.m from any folder. Try the nine-bus example.
 
 ```matlab
-setup_baladin
 test_distopf
 ```
 
-The [quick test](testing.md) compares BALADIN with MIPS. Run
-`test_distopf('all')` for [six networks](examples.md).
+The test compares BALADIN with MATPOWER’s MIPS solver. Look for a
+`case9` row with **2 regions** and both costs near **5296.69**.
+If the test finishes without an error, try [solving case9](index.md#solve-the-nine-bus-case)
+or run the [full test suite](testing.md#regression-tests).
 
-The [included partitions](partitions.md) are ready to use.
-To generate new partitions, see [KaHIP](third-party.md).
+## If setup fails
+
+Run `mpver` to check that MATLAB can find MATPOWER. If MATLAB cannot find
+`mpver`, [install MATPOWER](https://matpower.org/about/get-started/) first.
+If you have several copies of BALADIN.m, check which files MATLAB uses.
+
+```matlab
+which setup_baladin -all
+which run_distopf -all
+```
+
+The first path for each command should point to the same copy of BALADIN.m.
+If they differ, remove the unwanted copy from the MATLAB path and repeat setup
+from the folder you want to use. See [troubleshooting](troubleshooting.md)
+for other errors.

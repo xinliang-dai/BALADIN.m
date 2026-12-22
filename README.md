@@ -1,21 +1,41 @@
 # BALADIN.m [![Documentation](https://img.shields.io/badge/docs-user%20guide-11665e?logo=readthedocs&logoColor=white)](https://xinliang-dai.github.io/BALADIN.m/) [![Benchmarks by number of regions](https://img.shields.io/badge/benchmarks-by%20region%20count-285785)](https://xinliang-dai.github.io/BALADIN.m/convergence.html)
 
 BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
-with Barrier ALADIN. The regional problems are solved in sequence.
+with Barrier ALADIN. This release solves the regions one at a time.
 
 ## Quick start
 
-MATLAB and MATPOWER are required. [Install MATPOWER](https://matpower.org/about/get-started/)
-before running BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
+You need MATLAB and [MATPOWER](https://matpower.org/about/get-started/).
+We tested MATLAB R2025a with MATPOWER 8.1. The examples already assign each
+bus to a region. You can use [KaHIP](docs/third-party.md) to create new assignments.
+
+In MATLAB, set **Current Folder** to the folder containing `README.md` and `src`.
+Run the command for your copy once per MATLAB session.
+
+| Location of the setup file | Command |
+| --- | --- |
+| `setup_baladin.m` next to `README.md` (current version) | `setup_baladin` |
+| `src/setup_baladin.m` (v1 download) | `addpath('src'); setup_baladin` |
+
+Solve the nine-bus example. The `2` selects the saved split into two regions.
 
 ```matlab
-% Run once per MATLAB session from the BALADIN.m project root
-setup_baladin
+opt = struct('print_level', 0);
+[results, flag] = run_distopf('case9', 2, opt);
+assert(flag, results.baladin.message)
+fprintf('Generation cost %.2f\n', results.f)
+```
 
-% Print every BALADIN iteration
+Expect **Generation cost 5296.69**. The example prints the cost only if
+the solver converged and the network passed its checks.
+[Read the results](docs/results.md) or get help with
+[setup](docs/install.md) and [solver errors](docs/troubleshooting.md).
+
+<details>
+<summary>Show the solver iterations</summary>
+
+```matlab
 opt = struct('print_level', 5);
-
-% Solve case9 with the saved two-region partition
 [results, flag] = run_distopf('case9', 2, opt);
 ```
 
@@ -43,6 +63,8 @@ Estimated parallel 8.211E-02 s | Wall time 9.823E-01 s
 The [iteration guide](https://xinliang-dai.github.io/BALADIN.m/options.html#read-the-iteration-log)
 explains each column. Timings vary by machine.
 
+</details>
+
 ## Compare BALADIN with MIPS
 
 [MIPS](https://matpower.org/documentation/dev-manual/introduction.html)
@@ -53,8 +75,10 @@ is MATPOWER’s default AC OPF solver. BALADIN and MIPS both use MATLAB’s
 ```matlab
 test_distopf              % Check case9 with two regions
 test_distopf('case118')   % Compare all saved partitions of case118
-test_distopf('all')       % Reproduce the six examples below
 ```
+
+To reproduce all six rows below, run `test_distopf('all')`. The 70,000-bus
+case can take several minutes.
 
 **Obj.** is the generation cost. **Viol.** is the maximum constraint
 violation in p.u. We check convergence and apply the `5E-05` p.u.

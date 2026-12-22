@@ -1,32 +1,36 @@
 # Distributed AC optimal power flow
 
-BALADIN.m is a MATLAB extension to [MATPOWER](https://matpower.org/).
-We solve the regional AC OPF problems in sequence and coordinate the
-boundary voltages with Barrier ALADIN.
+BALADIN.m extends [MATPOWER](https://matpower.org/) to solve distributed
+AC optimal power flow. This release solves the regions one at a time
+and uses Barrier ALADIN to coordinate their boundary voltages.
 
 ## Solve the nine-bus case
 
-[Install MATPOWER](https://matpower.org/about/get-started/) before running
-BALADIN.m. We tested MATLAB R2025a with MATPOWER 8.1.
+With [MATPOWER installed](https://matpower.org/about/get-started/), open
+the folder containing `README.md` and `src` in MATLAB.
+Run [setup](install.md) once per session.
+
+- If `setup_baladin.m` is next to `README.md`, run `setup_baladin`.
+- If it is inside `src` (v1), run `addpath('src'); setup_baladin`.
+
+The `2` selects the saved split of `case9` into two regions.
+Two lines connect the regions, one between buses 6 and 7 and one between buses 9 and 4.
 
 ```matlab
-% Run once per MATLAB session from the BALADIN.m project root
-setup_baladin
-
-% Print every BALADIN iteration
-opt = struct('print_level', 5);
-
-% Solve case9 with the saved two-region partition
+opt = struct('print_level', 0);
 [results, flag] = run_distopf('case9', 2, opt);
+assert(flag, results.baladin.message)
+fprintf('Generation cost %.2f\n', results.f)
 ```
 
-The two regions share tie lines 6–7 and 9–4. BALADIN converges in 12
-iterations. See the [iteration log](options.md#read-the-iteration-log)
-for the output and a description of each column.
+Expect **Generation cost 5296.69**. The example prints the cost only if
+the solver converged and the network passed its checks. If the example
+stops, read the message and see [troubleshooting](troubleshooting.md).
 
-Use `test_distopf` to check this solution or `test_distopf('all')` to
-[compare six cases](examples.md) with MIPS. See [convergence by region
-count](convergence.md) for all 29 benchmark networks.
+[Read the results](results.md) or [see the iteration log](options.md#read-the-iteration-log).
+Run `test_distopf` to compare costs with MATPOWER’s MIPS solver.
+For larger cases, try the [six examples](examples.md) or see the
+[benchmarks for all 29 networks](convergence.md).
 
 [GitHub](https://github.com/xinliang-dai/BALADIN.m) · [Paper](https://doi.org/10.48550/arXiv.2503.24086)
 
