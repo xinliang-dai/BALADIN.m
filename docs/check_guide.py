@@ -27,6 +27,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonical = attrs["href"]
         if "id" in attrs:
             self.ids.add(attrs["id"])
         for key in ("href", "src", "action"):
@@ -37,6 +39,8 @@ class Page(HTMLParser):
 
 
 def check_links(pages):
+    # Check the public guide links against this build, even when offline.
+    guide = pages[SITE / "index.html"].canonical.removesuffix("index.html")
     links = {path: page.links for path, page in pages.items()}
     for css in SITE.rglob("*.css"):
         links[css] = re.findall(r"""url\(['"]?([^'")]+)""", css.read_text(encoding="utf-8"))
@@ -47,10 +51,13 @@ def check_links(pages):
     checked = 0
     for source, urls in links.items():
         for url in urls:
-            link = urlsplit(url)
-            if link.scheme or link.netloc:
+            link = urlsplit(url.removeprefix(guide))
+            if url.startswith(guide):
+                target = SITE / (unquote(link.path) or "index.html")
+            elif link.scheme or link.netloc:
                 continue
-            target = (source.parent / unquote(link.path)).resolve() if link.path else source
+            else:
+                target = (source.parent / unquote(link.path)).resolve() if link.path else source
             if not target.exists():
                 raise SystemExit(f"Missing file in {source.name} → {url}")
             if link.fragment:
@@ -61,7 +68,7 @@ def check_links(pages):
                 ):
                     raise SystemExit(f"Missing section in {source.name} → {url}")
             checked += 1
-    print(f"Checked {checked} local links and assets across {len(pages)} HTML pages, CSS and both READMEs.")
+    print(f"Checked {checked} guide links and assets across {len(pages)} HTML pages, CSS and both READMEs.")
 
 
 def readme_table(path, index):

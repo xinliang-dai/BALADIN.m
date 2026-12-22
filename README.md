@@ -2,13 +2,15 @@
 
 BALADIN.m extends MATPOWER to solve distributed AC optimal power flow
 with Barrier ALADIN. This release solves the regions one at a time.
-The paper used a parallel implementation. See [how to read the times](docs/results.md#computing-times).
+The paper used a parallel implementation. See
+[how to read the times](https://xinliang-dai.github.io/BALADIN.m/results.html#computing-times).
 
 ## Quick start
 
 You need MATLAB and [MATPOWER](https://matpower.org/about/get-started/).
 We tested MATLAB R2025a with MATPOWER 8.1. The examples already assign each
-bus to a region. You can use [KaHIP](docs/third-party.md) to create new assignments.
+bus to a region. You can use [KaHIP](https://xinliang-dai.github.io/BALADIN.m/third-party.html#generate-a-partition)
+to create new assignments.
 
 In MATLAB, set **Current Folder** to the folder containing `README.md` and `src`.
 Run the command for your copy once per MATLAB session.
@@ -18,7 +20,8 @@ Run the command for your copy once per MATLAB session.
 | `setup_baladin.m` next to `README.md` (current version) | `setup_baladin` |
 | `src/setup_baladin.m` (v1 download) | `addpath('src'); setup_baladin` |
 
-Solve the nine-bus example. The `2` selects the saved split into two regions.
+Solve the nine-bus example with [`run_distopf`](https://xinliang-dai.github.io/BALADIN.m/run_distopf.html).
+The `2` selects the saved split into two regions.
 
 ```matlab
 opt = struct('print_level', 0);
@@ -56,15 +59,16 @@ Serial 2.443E-01 s | Local 2.355E-01 s | Coordinator 8.835E-03 s
 Estimated parallel 1.435E-01 s | Wall time 1.387E+00 s
 ```
 
-The [iteration guide](docs/options.md#read-the-iteration-log)
+The [iteration guide](https://xinliang-dai.github.io/BALADIN.m/options.html#read-the-iteration-log)
 explains each column. This log and the comparison below come from separate runs.
 
 </details>
 
 Expect **Generation cost 5.29669E+03**. The example prints the cost only if
 the solver converged and the network passed its checks.
-[Read the results](docs/results.md) or get help with
-[setup](docs/install.md) and [solver errors](docs/troubleshooting.md).
+[Read the results](https://xinliang-dai.github.io/BALADIN.m/results.html#dispatch-voltages-and-flows)
+or get help with [setup](https://xinliang-dai.github.io/BALADIN.m/install.html)
+and [solver errors](https://xinliang-dai.github.io/BALADIN.m/troubleshooting.html#input-and-numerical-errors).
 
 Next, [lower a line limit in case9](docs/line-limit.md) and see why
 generation cost rises. Run `example_case9_line_limit` after setup to
@@ -82,7 +86,8 @@ test_distopf              % Check case9 with two regions
 test_distopf('case118')   % Compare all saved partitions of case118
 ```
 
-Run `test_distopf('all')` to print both tables for the six examples.
+Run `test_distopf('all')` to print both tables for the
+[six examples](https://xinliang-dai.github.io/BALADIN.m/examples.html).
 The 70,000-bus case can take several minutes.
 
 ### Costs and network violations
@@ -92,7 +97,7 @@ converged and the network passed its checks. **Failed check** means the
 solver converged but the result failed a final check. MATLAB shows a cost gap
 only when both solvers pass. On `case9`, both costs round to `5.29669E+03`,
 but the relative gap is `2.98E-08` using the full values.
-See [how to read the comparison](docs/benchmarks.md#compare-with-mips).
+See [how to read the comparison](https://xinliang-dai.github.io/BALADIN.m/benchmarks.html#compare-with-mips).
 
 **Cost** is the total generation cost. **Violation** is the largest network
 violation in per unit (p.u.). The limit is `5.00E-05` before rounding.
@@ -211,7 +216,7 @@ BALADIN passed all six cases. MIPS passed the first four.
 - **MIPS OPF** is the time MATPOWER reports for `runopf`. It includes model
   setup and result processing, which the BALADIN columns exclude.
 
-See [how to measure the full solve](docs/results.md#computing-times).
+See [how to measure the full solve](https://xinliang-dai.github.io/BALADIN.m/results.html#computing-times).
 
 ## Benchmarks by number of regions
 
@@ -219,7 +224,8 @@ BALADIN passed **201 of 216 saved partitions** across 29 networks.
 It passed every saved split on 22 networks, some on 3 and none on 4.
 MIPS solves each network once and passed **22 of 29 networks**.
 
-For each region count, we tried up to three [KaHIP seeds](docs/benchmarks.md#how-we-chose-the-partitions).
+For each [region count](https://xinliang-dai.github.io/BALADIN.m/benchmarks.html#partition-grid),
+we tried up to three KaHIP seeds.
 The numbers under **BALADIN** are region counts. Each cell shows the
 result for one saved split.
 
@@ -389,15 +395,19 @@ result for one saved split.
 The [partitions folder](src/data/partitions) contains one CSV file per
 network. Each row gives the region count, the number of tie lines and
 one region label per bus in MATPOWER order.
+See [how to read a saved assignment](https://xinliang-dai.github.io/BALADIN.m/partitions.html#read-a-saved-assignment).
 
 For `case_ACTIVSg70k`, **300–700** covers all nine region counts in steps of 50.
 
-[Run the benchmarks](docs/benchmarks.md) · [Test conditions and excluded cases](docs/convergence.md#test-conditions)
+[Run the benchmarks](https://xinliang-dai.github.io/BALADIN.m/benchmarks.html#test-the-partitions) ·
+[Test conditions](https://xinliang-dai.github.io/BALADIN.m/convergence.html#test-conditions) ·
+[Excluded cases](https://xinliang-dai.github.io/BALADIN.m/convergence.html#cases-outside-the-benchmark)
 
 ## Third-party support
 
 BALADIN.m includes the tested partitions. To generate a new partition
-for a MATPOWER case, use the optional [KaHIP interface](docs/third-party.md#kahip).
+for a MATPOWER case, use the optional
+[KaHIP interface](https://xinliang-dai.github.io/BALADIN.m/third-party.html).
 
 ## Citation
 
@@ -422,5 +432,6 @@ covers the original solver in `src/solver/BALADIN/`. Retain the applicable
 [third-party notices](THIRD_PARTY_NOTICES.md) when redistributing the code.
 
 Case files, network data and partition assignments fall outside these
-software licenses. See the [network references](docs/citation.md) and the
-terms in the corresponding MATPOWER case files.
+software licenses. See the
+[network references](https://xinliang-dai.github.io/BALADIN.m/citation.html#software-and-networks)
+and the terms in the corresponding MATPOWER case files.
