@@ -61,7 +61,12 @@ the [packaged CSVs](../src/data/partitions). Use the
 
 ## GitHub Pages
 
-The website is published from the root of `gh-pages`. The MATLAB workflow
-on `main` runs tests. To update the guide, build the HTML in a fresh output
-directory and commit its contents to `gh-pages`, including `.nojekyll`,
-the CSV downloads and the theme notices. Push `gh-pages` to publish it.
+After a push or merge to `main`, the [MATLAB workflow](../.github/workflows/matlab.yml)
+runs the regression tests, then builds and checks the guide. If both checks
+pass, GitHub Pages publishes `docs/_build/html`. If either check fails, the
+current site stays online. Leave the old `gh-pages` branch as it is.
+
+Pull requests to `main` and manual runs check the changes without publishing.
+To test a branch, open [Actions](https://github.com/xinliang-dai/BALADIN.m/actions/workflows/matlab.yml),
+select **Run workflow** and choose the branch. A successful manual run
+also saves the built site as the `github-pages` artifact.
