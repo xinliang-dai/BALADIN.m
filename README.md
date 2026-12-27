@@ -409,12 +409,12 @@ BALADIN.m v1.1 [estimates parallel time](https://xinliang-dai.github.io/BALADIN.
 from a sequential run.
 
 ```bibtex
-@misc{dai2025distributedacopf,
-  author = {Dai, Xinliang and Jiang, Yuning and Guo, Yi and Jones, Colin N. and Diehl, Moritz and Hagenmeyer, Veit},
-  title  = {Distributed {AC} Optimal Power Flow: A Scalable Solution for Large-Scale Problems},
-  year   = {2025},
-  doi    = {10.48550/arXiv.2503.24086},
-  url    = {https://arxiv.org/abs/2503.24086}
+@article{dai2026distributed,
+  title={Distributed ac optimal power flow: A scalable solution for large-scale problems},
+  author={Dai, Xinliang and Jiang, Yuning and Guo, Yi and Jones, Colin N and Diehl, Moritz and Hagenmeyer, Veit},
+  journal={IEEE Transactions on Power Systems},
+  year={2026},
+  publisher={IEEE}
 }
 ```
 
